@@ -199,6 +199,11 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .dec.ok.on{background:#2fbf8f;border-color:#2fbf8f;color:#fff}.dec.no.on{background:#ff5d6c;border-color:#ff5d6c;color:#fff}.dec.fix.on{background:#ffbf3d;border-color:#ffbf3d;color:#2c2a63}
 .rv-move{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 .rvt{width:100%;border-collapse:collapse;font-size:14px}.rvt th,.rvt td{border-bottom:1px solid #cfdff2;padding:8px;text-align:left;vertical-align:top}.rvt td:nth-child(2),.rvt td:nth-child(3),.rvt td:nth-child(4){text-align:center;font-weight:700}
+.start.mini.two{width:min(560px,94vw)}.start.mini.two input{flex:1 1 140px}
+.rv-prog{display:flex;align-items:center;gap:12px;font-weight:700;margin-bottom:12px}.rv-prog .bar{flex:1;height:10px}
+.rv-kind{margin:0;color:var(--mut);font-weight:700}.rv-card .rv-verb{font-size:clamp(44px,8vw,80px);line-height:1.05;margin:6px 0 10px;text-align:center}.rv-card .rv-ex{text-align:center;font-size:18px;max-width:46ch;margin:0 auto 18px}
+.rv-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.rv-two .lane{margin:0}.ml{margin:0;padding-left:20px;font-size:16px;line-height:1.8}
+.rv-ask{text-align:center;font-weight:700;margin:20px 0 4px}.rv-card .dec{min-height:64px;font-size:20px}.rv-fix{margin-top:14px}
 </style>
 </head>
 <body>
@@ -264,6 +269,7 @@ const RANKS=[[0,'신입 요원'],[300,'현장 요원'],[700,'증거 분석가'],
 const st={view:'title',team:null,stage:'s1',me:'',bookSel:'all'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('eq-st')||'{}'))}catch(e){}
 if(st.view!=='title')st.view='title';
+if(/^#(m2|s2)$/.test(location.hash)&&st.team){st.view='stage';st.stage='s2'}
 const keepSt=()=>{try{localStorage.setItem('eq-st',JSON.stringify({team:st.team,stage:st.stage,me:st.me}))}catch(e){}};
 const cache={};
 try{Object.assign(cache,JSON.parse(localStorage.getItem('eq-cache')||'{}'))}catch(e){}
@@ -338,7 +344,7 @@ function titleHTML(){
 <div class="ticker" aria-hidden="true"><div>${T}<span>${T}</span>${T}<span>${T}</span></div></div>
 <p class="hello">Welcome, AX-EL Professors</p>
 <h1>단국대를 구해주세요!</h1>
-<p class="welcome">AX-EL 펠로우 <b id="wname">${esc(n||'ㅇㅇㅇ')}</b>교수님, 환영합니다!</p><div class="start glass mini"><input id="heroName" value="${esc(st.me)}" placeholder="교수님 성함을 입력해 주세요" aria-label="교수님 성함" autocomplete="name"><button class="btn go" data-act="start">출발!</button></div>
+<p class="welcome">AX-EL 펠로우 <b id="wname">${esc(n||'ㅇㅇㅇ')}</b>교수님, 환영합니다!</p><div class="start glass mini two"><input id="heroName" value="${esc(st.me)}" placeholder="교수님 성함" aria-label="교수님 성함" autocomplete="name"><input id="heroCode" value="${esc(wsCode())}" placeholder="입장 코드" aria-label="워크숍 입장 코드" autocomplete="off"><button class="btn go" data-act="start">출발!</button></div>
 <section class="alert" role="alert"><div class="alert-h"><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 1 L25 23 H1 Z" fill="#fff"/><rect x="11.8" y="8" width="2.4" height="8" rx="1.2" fill="#e8243a"/><circle cx="13" cy="19" r="1.4" fill="#e8243a"/></svg><b>EMERGENCY ALERT</b><span class="blink"></span><span class="alert-t">단국대 평가 시스템 경보 발령</span></div><p>2026년 겨울, 단국대에 비상이 걸렸습니다. AI가 과제를 대신 끝내 주면서 성적표는 멀쩡한데 학생의 진짜 실력은 보이지 않게 되었습니다. 평가를 다시 쓸 수 있는 건 수업을 가장 잘 아는 교수님들뿐. 다섯 스쿼드로 출동해 일곱 개 미션을 클리어하면, 단국대 평가 시스템이 복구되고 <b>AX 평가 가이드북</b>이 완성됩니다.</p></section></div>
 <figure class="art"><img src="hero.webp" width="1600" height="837" alt="망토를 두른 두 히어로가 1위 트로피 양옆에 서 있는 일러스트"></figure>
 <div class="ground">
@@ -386,8 +392,9 @@ ${S.off?`<section class="card off-card"><h3>미션 카드</h3><ol>${S.offList.ma
 }
 function ignInner(S){
   const o=sd(),miss=missing(S);
-  if(o.done)return `<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<7?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:'<button class="btn" data-act="book">가이드북 랩으로 →</button>'}`;
-  return `<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
+  const prev=S.n>1?`<button class="ghost" data-act="go" data-s="${STAGES[S.n-2].id}">← 이전 미션</button>`:'';
+  if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<7?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:'<button class="btn" data-act="book">가이드북 랩으로 →</button>'}`;
+  return `${prev}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
 }
 function missing(S){
   const o=sd(st.team,S.id);
@@ -476,18 +483,16 @@ const rvDone=o=>Object.values(o.items||{}).filter(x=>x&&x.d).length;
 let rvIdx=0;
 function mlist(ids){return ids.map(i=>METHODS[i]?`${i} ${METHODS[i]}`:i)}
 function rvCardHTML(){
-  const L=verbList(st.team),v=L[rvIdx],me=myRv(),it=me.items[v.id]||{};
-  const chips=(ids,side)=>ids.map(i=>{const on=(it.pick||[]).includes(i);return `<button class="mc ${side} ${on?'on':''}" data-act="rv-pick" data-m="${i}" aria-pressed="${on}"><b>${i}</b> ${esc(METHODS[i]||'')}</button>`}).join('');
-  return `<div class="rv-nav">${L.map((x,i)=>{const d=(me.items[x.id]||{}).d;return `<button class="rvn ${i===rvIdx?'cur':''} ${d||''}" data-act="rv-go" data-i="${i}" title="${esc(x.n)}">${esc(x.id.replace('COM-','C'))}</button>`}).join('')}</div>
-<article class="rv-card"><div class="rv-top"><span class="pill">${v.id.startsWith('COM')?'공통':'영역'} ${rvIdx+1}/20</span><span class="note">${esc(v.id)}</span></div>
+  const L=verbList(st.team),v=L[rvIdx],me=myRv(),it=me.items[v.id]||{},done=rvDone(me);
+  const list=ids=>`<ul class="ml">${ids.map(i=>`<li>${esc(METHODS[i]||i)}</li>`).join('')}</ul>`;
+  return `<div class="rv-prog"><span>${rvIdx+1} / 20</span><div class="bar"><i style="width:${done/20*100}%"></i></div><span>심의 완료 ${done}개</span></div>
+<article class="rv-card"><p class="rv-kind">${v.id.startsWith('COM')?'공통 동사':'우리 영역 동사'}</p>
 <h3 class="rv-verb">${esc(v.n)}</h3><p class="rv-ex">${esc(v.ex)}</p>
-<div class="lane o"><h4>개방평가 후보 <span class="note">AI 활용을 허용하고 공개하는 조건</span></h4><div class="mcs">${chips(v.o,'o')}</div></div>
-<div class="lane s"><h4>보안평가 후보 <span class="note">감독하에 독립 수행을 확인하는 조건</span></h4><div class="mcs">${chips(v.s,'s')}</div></div>
-<p class="note">방법 카드를 누르면 '선택한 방법'으로 기록됨(선택 입력)</p>
+<div class="rv-two"><div class="lane o"><h4>개방평가 후보</h4>${list(v.o)}</div><div class="lane s"><h4>보안평가 후보</h4>${list(v.s)}</div></div>
+<p class="rv-ask">이 동사와 평가방법 후보, 어떻게 보시나요?</p>
 <div class="rv-dec">${Object.entries(RV_D).map(([k,l])=>`<button class="dec ${k} ${it.d===k?'on':''}" data-act="rv-d" data-d="${k}">${l}</button>`).join('')}</div>
-${it.d==='fix'?`<div class="grid2" style="gap:10px;margin-top:12px"><label class="f"><span>보완 대상</span><select data-rv="target"><option value="">선택</option>${RV_TARGETS.map(x=>`<option ${it.target===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="f"><span>보완 내용(한 줄)</span><input data-rv="fix" value="${esc(it.fix||'')}" placeholder="무엇을 어떻게 바꿀지"></label></div>`:''}
-<label class="f" style="margin-top:10px"><span>의견(선택)</span><input data-rv="note" value="${esc(it.note||'')}" placeholder="판단 이유를 한 줄로"></label>
-<div class="rv-move"><button class="ghost s" data-act="rv-go" data-i="${Math.max(0,rvIdx-1)}" ${rvIdx===0?'disabled':''}>← 이전</button><span class="note">내 심의 <b>${rvDone(me)}/20</b></span><button class="btn" data-act="rv-go" data-i="${Math.min(19,rvIdx+1)}" ${rvIdx===19?'disabled':''}>다음 →</button></div></article>`;
+${it.d==='fix'?`<label class="f rv-fix"><span>어떻게 바꾸면 좋을까요?</span><textarea data-rv="fix" rows="3" placeholder="예: 보안평가에 현장 시연을 꼭 넣어야 해요">${esc(it.fix||'')}</textarea></label><button class="btn" data-act="rv-go" data-i="${Math.min(19,rvIdx+1)}">의견 저장하고 다음 →</button>`:''}
+<div class="rv-move"><button class="ghost s" data-act="rv-go" data-i="${Math.max(0,rvIdx-1)}" ${rvIdx===0?'disabled':''}>← 이전 동사</button><button class="ghost s" data-act="rv-go" data-i="${Math.min(19,rvIdx+1)}" ${rvIdx===19?'disabled':''}>다음 동사 →</button></div></article>`;
 }
 function rvSummary(t){
   const rs=teamRvs(t),L=verbList(t),done=rs.reduce((a,o)=>a+Math.min(20,rvDone(o)),0);
@@ -519,7 +524,7 @@ ${ta('i1','쟁점 1',`예: ${d.diag}`,2)}${ta('i2','쟁점 2','',2)}${ta('i3','�
   if(S.id==='s3'){const a=o.ans||{};const sc=QUIZ.filter((q,i)=>a['q'+i]===q[1]).length;
     return `<section class="card"><h3>감정대 | 행동인가, 증거인가, 방법인가</h3><p class="sub">정답 1개당 20 XP. 감정 결과는 팀 전체에 공유됨 | 현재 ${sc}/${QUIZ.length}</p><div class="quiz">${QUIZ.map((q,i)=>{const v=a['q'+i];const cls=v?(v===q[1]?'ok':'no'):'';
     return `<div class="qi ${cls}"><span>${esc(q[0])}</span><div class="ops">${['행동','증거','방법'].map(x=>`<button class="${v===x?'pick':''}" data-act="quiz" data-q="${i}" data-v="${x}">${x}</button>`).join('')}</div>${v?`<div class="fb">${v===q[1]?'정확해요':'정답은 '+q[1]}: ${esc(q[2])}</div>`:''}</div>`}).join('')}</div></section>`}
-  if(S.id==='s4'){const L=verbList(st.team);return `<section class="card"><h3>내 심의</h3><p class="sub">공통 10개, 영역 10개 순서로 나와요. 판단은 교수님별로 저장되고 스쿼드 표에 자동으로 모입니다</p><div id="rv-card">${rvCardHTML()}</div></section>
+  if(S.id==='s4'){const L=verbList(st.team);return `<section class="card"><h3>내 심의</h3><p class="sub">동사 20개를 하나씩 보고 승인, 거절, 보완 중 하나를 눌러 주세요. 누르면 다음 동사로 넘어가요</p><div id="rv-card">${rvCardHTML()}</div></section>
 <section class="card" style="margin-top:16px"><h3>스쿼드 심의 결과</h3><p class="sub">세 교수님의 판단과 보완 의견이 동사별로 실시간 정리됩니다</p><div id="rv-sum">${rvSumHTML()}</div></section>
 <section class="card" style="margin-top:16px"><h3>경매에 가져갈 원칙</h3><p class="sub">심의 결과를 보고 스쿼드가 함께 정해요. 이 원칙이 5단계 가치관 경매의 우리 팀 후보가 됩니다</p>
 <label class="f"><span>원칙의 바탕이 되는 동사</span><select data-k="pv"><option value="">선택</option>${L.map(v=>`<option value="${v.id}">${esc(v.id+' '+v.n)}</option>`).join('')}</select></label>
@@ -741,7 +746,7 @@ function htmlDoc(){return `<!DOCTYPE html><html lang="ko"><head><meta charset="u
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='start'){const h=$('#heroName');if(h){st.me=h.value.trim();keepSt()}st.view='pick';render();scrollTo(0,0)}
+  if(a==='start'){const h=$('#heroName'),hc=$('#heroCode');if(h){st.me=h.value.trim();keepSt()}if(hc){const c=hc.value.trim();if(!c){toast('입장 코드를 입력해 주세요');hc.focus();return}if(c!==wsCode()){try{localStorage.setItem('eq-code',c)}catch(e){}location.reload();return}}st.view='pick';render();scrollTo(0,0)}
   else if(a==='setcode'){const v=($('#wscode')||{}).value||'';try{localStorage.setItem('eq-code',v.trim())}catch(e){}location.reload()}
   else if(a==='rv-go'){rvIdx=+b.dataset.i;$('#rv-card').innerHTML=rvCardHTML();$('#rv-card').scrollIntoView({block:'nearest'})}
   else if(a==='rv-d'){const v=verbList(st.team)[rvIdx],me=myRv();const it=me.items[v.id]=me.items[v.id]||{};it.d=b.dataset.d;it.at=new Date().toISOString();rvSave();

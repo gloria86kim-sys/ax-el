@@ -25,12 +25,12 @@ async function connect() {
 }
 function setNet(m) { const n = $('#net'); if (n) n.textContent = m }
 async function loadCriteria() {
-  if (!S.online) return;
-  const { data, error } = await S.sb.from('m2_criteria').select('id,data,updated_at');
-  if (error) return;
-  S.crit = (data || []).map(r => ({ ...r.data, id: r.id, updated_at: r.updated_at })).sort((a, b) => a.id.localeCompare(b.id));
+  let rows = [];
+  if (S.online) { const { data, error } = await S.sb.from('m2_criteria').select('id,data,updated_at'); if (!error) rows = data || [] }
+  if (rows.length) { S.critSeed = false; S.crit = rows.map(r => ({ ...r.data, id: r.id, updated_at: r.updated_at })).sort((a, b) => a.id.localeCompare(b.id)) }
+  else { S.critSeed = true; S.crit = D.CRITERIA.map(c => ({ ...c, updated_at: '2026-11-27' })) }
 }
-const critSetLabel = () => S.crit.length ? `등록 기준 ${S.crit.length}건 (최종 수정 ${new Date(S.crit.map(c => c.updated_at || '').sort().pop() || Date.now()).toLocaleDateString('ko-KR')})` : '기준 미등록';
+const critSetLabel = () => S.critSeed ? `제공 자료 기반 초기 기준 ${S.crit.length}건` : `등록 기준 ${S.crit.length}건 (최종 수정 ${new Date(S.crit.map(c => c.updated_at || '').sort().pop() || Date.now()).toLocaleDateString('ko-KR')})`;
 
 /* ---------- AI ---------- */
 async function ai(prompt, tier = 'default') {
@@ -223,11 +223,13 @@ function computeResult(js, d) {
   return { judgments: js, els, prio };
 }
 async function makeComments() {
-  const d = S.diag, cand = d.result.judgments.filter(j => d.result.prio.includes(j.el) && ['partial', 'unmet'].includes(j.verdict) && j.quote && j.missed).slice(0, 2);
+  const d = S.diag;
+  const scene = j => j.quote || j.refs.map(r => cellVal(r, d)).filter(Boolean).join(' / ') || (d.tables.T2 || []).map(r => `${r.cat} ${r.ratio}${r.note ? ' ' + r.note : ''}`).join(', ');
+  const cand = d.result.judgments.filter(j => d.result.prio.includes(j.el) && ['partial', 'unmet'].includes(j.verdict) && j.missed && scene(j)).slice(0, 2);
   if (!cand.length) { d.comments = []; save(); return }
   const p = `강의계획서의 평가 문구에서 실제로 드러난 허점을 보고, 그 허점을 이용할 법한 가상의 학생 한마디를 만들어요.
 [대상]
-${cand.map(j => `${j.crit}: 평가 문구 "${j.quote}" / 확인하기 어려운 학생 수행: ${j.missed}`).join('\n')}
+${cand.map(j => `${j.crit}: 평가 장면 "${scene(j).slice(0, 300)}" / 강의계획서에 빠진 점: ${j.reason} / 확인하기 어려운 학생 수행: ${j.missed}`).join('\n')}
 [규칙]
 - 대상마다 1개, 가상의 학생 1인칭으로 짧은 1~2문장. 전체 70자 이내. 친구에게 말하듯 가벼운 구어체(~했지롱, ~했어요, ~죠?, 히히, 야호 같은 말맛 허용). 설명문이나 분석문처럼 쓰지 않음. 평가 문구 속 구체적 허점(분량, 참고문헌 수, 발언 횟수, 형식 충족, 팀 기여, 완성품 외형, AI 사용 내역 체크, 출석 등) 한 가지를 잡음
 - 말투는 능청, 자랑, 순진한 척, 억울한 척, 지나치게 논리적인 척 중에서 대상마다 다르게 고르고, 시작 문구도 서로 다르게 씀
@@ -238,7 +240,7 @@ ${cand.map(j => `${j.crit}: 평가 문구 "${j.quote}" / 확인하기 어려운 
   const j = await aiJSON(p, 'quick');
   const seen = new Set();
   d.comments = (j.comments || []).filter(c => c && !c.skip && c.comment && c.comment.length <= 90 && !/습니다\.|입니다\./.test(c.comment) && cand.some(x => x.crit === c.crit)).filter(c => { const k = c.comment.slice(0, 6); if (seen.has(k) || seen.has(c.tone)) return false; seen.add(k); seen.add(c.tone); return true })
-    .slice(0, 2).map(c => { const jd = cand.find(x => x.crit === c.crit); return { crit: c.crit, tone: c.tone, comment: c.comment.replace(/[·—–]/g, ', '), quote: jd.quote, refs: jd.refs, missed: jd.missed, fix: (jd.fixes[0] || {}).k || null } });
+    .slice(0, 2).map(c => { const jd = cand.find(x => x.crit === c.crit); return { crit: c.crit, tone: c.tone, comment: c.comment.replace(/[·—–]/g, ', '), quote: jd.quote || scene(jd).slice(0, 120), refs: jd.refs, missed: jd.missed, fix: (jd.fixes[0] || {}).k || null } });
   save();
 }
 
@@ -346,7 +348,7 @@ const maxStep = () => { const d = S.diag; return d.result ? 3 : d.stage === 'ext
 function renderProf() {
   const d = S.diag; if (!d) return shell('<p class="note">불러오는 중이에요</p>');
   let h = `<section class="hero2"><p class="kick">MISSION 02</p><h1>내 수업을 다시 쓰다</h1><p>강의계획서 한 과목을 진단하고, 고칠 문구까지 받아 가요. 결과는 교수님만 볼 수 있고, 공유를 누른 사례만 익명으로 운영자에게 전달돼요.</p>
-  <div class="who"><label>성함 <input id="pname" value="${esc(d.name || eqSt.me || '')}" placeholder="교수님 성함"></label><label>스쿼드 <select id="pteam">${Object.entries(D.TEAMS).map(([k, n]) => `<option value="${k}" ${(d.team || eqSt.team) === k ? 'selected' : ''}>${k} ${esc(n)}</option>`).join('')}</select></label></div></section>${stepper()}`;
+  ${wsCode() ? '' : '<div class="warnbox" style="color:var(--ink)"><b>입장 코드가 필요해요.</b> <input id="pcode" placeholder="입장 코드" style="width:160px;display:inline-block"> <button class="btn" data-a="setcode">확인</button></div>'}<div class="who"><label>성함 <input id="pname" value="${esc(d.name || eqSt.me || '')}" placeholder="교수님 성함"></label><label>스쿼드 <select id="pteam">${Object.entries(D.TEAMS).map(([k, n]) => `<option value="${k}" ${(d.team || eqSt.team) === k ? 'selected' : ''}>${k} ${esc(n)}</option>`).join('')}</select></label></div></section>${stepper()}`;
   if (S.busy) h += `<div class="busy"><span class="spin"></span>${esc(S.busy)}</div>`;
   if (S.step === 1) h += step1(); else if (S.step === 2) h += step2(); else h += step3();
   shell(h);
@@ -363,13 +365,16 @@ function step1() {
     const miss = Object.entries(d.fields).filter(([id, f]) => ['missing', 'unverified'].includes(f.status) && ['F01', 'F22', 'F24', 'F25', 'F26'].includes(id));
     h += `<section class="card"><h2>추출 내용 확인 <small class="note">${esc(d.fileName || (d.source === 'paste' ? '붙여넣기' : ''))}${d.pages ? ', ' + d.pages + '쪽' : ''}</small></h2>
     <p class="sub">${d.extract.full ? '전체 문서를 확인했어요. 틀린 곳이 있으면 해당 칸에서 바로 고쳐 주세요.' : '전체 문서가 확보되지 않았어요. 수정본은 「강의계획서 보완본」으로 나가요.'}${miss.length ? ` 확인이 필요한 항목이 ${miss.length}개 있어요: ${miss.map(([id]) => esc(FIELDS[id].name)).join(', ')}` : ''}</p>`;
+    h += `<details class="all"><summary>읽어 온 내용 전체 보기, 고치기</summary>`;
     D.FORM.sections.forEach(s => {
       h += `<h3 class="sec">${esc(s.title)}</h3>`;
       if (s.fields) h += `<div class="fgrid ${s.kind}">${s.fields.map(([id, n]) => { const f = d.fields[id] || { status: 'missing', v: '' }; const long = s.kind === 'rows';
         return `<label class="fd ${long ? 'long' : ''}"><span>${esc(n)} ${badge(f.status)} ${f.page ? `<small>${f.page}쪽</small>` : ''}</span>${long ? `<textarea data-f="${id}" rows="3">${esc(f.v)}</textarea>` : `<input data-f="${id}" value="${esc(f.v)}">`}</label>` }).join('')}</div>`;
       else { const rows = d.tables[s.table] || []; h += rows.length ? `<div class="scroll"><table class="et"><thead><tr>${s.cols.map(([, n]) => `<th>${esc(n)}</th>`).join('')}<th>쪽</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r._unverified ? 'uv' : ''}">${s.cols.map(([c]) => `<td><textarea data-t="${s.table}.${i}.${c}" rows="2">${esc(r[c])}</textarea></td>`).join('')}<td class="c">${r.page || '-'}</td></tr>`).join('')}</tbody></table></div>${rows.some(r => r._unverified) ? '<p class="note warn">주황 줄은 원문과 대조되지 않았어요. 확인해 주세요.</p>' : ''}` : `<p class="note">${badge('missing')} 이 표를 찾지 못했어요. 필요하면 붙여넣기로 다시 읽어 주세요.</p>` }
     });
-    h += `<div class="act"><button class="btn big" data-a="toq">추출 내용 확인 완료</button></div></section>`;
+    h += `</details>`;
+    if (miss.length) h = h.replace('<details class="all">', `<div class="need"><b>먼저 확인해 주세요</b>${miss.map(([id]) => `<label class="fd long"><span>${esc(FIELDS[id].name)} ${badge(d.fields[id].status)}</span><textarea data-f="${id}" rows="3" placeholder="강의계획서에서 이 항목을 복사해 붙여 넣어 주세요">${esc(d.fields[id].v)}</textarea></label>`).join('')}</div><details class="all">`);
+    h += `<div class="act nav"><span></span><button class="btn big" data-a="toq">다음: 수업 의도 확인하기 →</button></div></section>`;
   }
   return h;
 }
@@ -378,7 +383,7 @@ function step2() {
   let h = `<section class="card"><h2>2단계 수업 의도 확인하기</h2><p class="sub">강의계획서만으로 확인되지 않은 것만 여쭤봐요. 답은 강의계획서 기재 내용과 따로 저장돼요.</p>`;
   if (!d.questions.length) h += `<p>강의계획서에서 독립 수행, AI 허용 범위, 수행 확인 방법을 모두 확인했어요. 바로 진단할게요.</p>`;
   d.questions.forEach(q => { const a = d.answers[q.id] || {}; h += `<div class="q"><p class="qt"><span class="pill">${esc(q.topic)}</span> ${esc(q.q)}</p><div class="opts">${[...q.opts, '아직 정하지 않았어요'].map(o => `<button class="opt ${a.choice === o ? 'on' : ''}" data-a="ans" data-q="${q.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><input data-memo="${q.id}" value="${esc(a.memo || '')}" placeholder="덧붙일 말(선택)"></div>` });
-  h += `<div class="act"><button class="ghost" data-a="step" data-s="1">이전</button><button class="btn big" data-a="diag" ${S.busy ? 'disabled' : ''}>진단하기</button></div>${d.diagErr ? `<div class="warnbox">진단하지 못했어요. ${esc(d.diagErr)} 입력하신 내용은 그대로 있어요. <button class="ghost s" data-a="diag">다시 시도</button></div>` : ''}</section>`;
+  h += `<div class="act nav"><button class="ghost" data-a="step" data-s="1">← 이전: 강의계획서</button><button class="btn big" data-a="diag" ${S.busy ? 'disabled' : ''}>진단 결과 보기 →</button></div>${d.diagErr ? `<div class="warnbox">진단하지 못했어요. ${esc(d.diagErr)} 입력하신 내용은 그대로 있어요. <button class="ghost s" data-a="diag">다시 시도</button></div>` : ''}</section>`;
   return h;
 }
 function step3() {
@@ -390,7 +395,8 @@ function step3() {
   <p class="note">점수 = 판정 가능한 기준에서 얻은 점수 / 최대점 × 100 (충족 2, 부분 충족 1, 미충족 0). 확인 필요, 해당 없음, 기준 미등록은 빼고 계산해요.</p></section>`;
   if (d.comments.length) h += `<section class="card says"><h2>"AI 시대, 학생들은 이렇게 말해요"</h2>${d.comments.map(c => `<figure><blockquote>${esc(c.comment)}</blockquote><figcaption>원문: "${esc(c.quote)}" | 놓친 수행: ${esc(c.missed)}</figcaption></figure>`).join('')}<p class="note">AI가 상상한 가상의 학생이에요. 실제 학생의 행동이 아니에요.</p></section>`;
   D.ELEMENTS.forEach(e => { const js = r.judgments.filter(j => j.el === e.id); if (!js.length) return;
-    h += `<section class="card"><h2>${esc(e.name)} <small class="note">연결 양식 항목: ${e.links.map(l => esc(l[1])).join(', ')}${e.noField ? ' (전용 입력란 없음)' : ''}</small></h2>`;
+    const es = r.els.find(x => x.id === e.id); const nfix = js.reduce((a, j) => a + j.fixes.length, 0);
+    h += `<details class="card eld" ${r.prio.includes(e.id) ? 'open' : ''}><summary><b>${esc(e.name)}</b> <span class="st" style="color:${D.STATUS_COLOR[es.score == null && es.status !== '해당 없음' ? '산정 보류' : es.status]}">${esc(es.status)}${es.score != null ? ' ' + es.score + '점' : ''}</span>${nfix ? ` <span class="pill">수정 제안 ${nfix}개</span>` : ''}</summary><p class="note">연결 양식 항목: ${e.links.map(l => esc(l[1])).join(', ')}${e.noField ? ' (전용 입력란 없음)' : ''}</p>`;
     js.forEach(j => { const c = j.critRef;
       h += `<article class="jd"><div class="jh"><span class="vd v-${j.verdict}">${esc(D.VERDICT[j.verdict][0])}</span><b>${esc((S.crit.find(x => x.id === j.crit) || {}).text || j.crit)}</b></div>
       <dl><dt>양식 항목과 위치</dt><dd>${j.refs.map(x => `${esc(cellName(x))}${cellPage(x) ? ` (${cellPage(x)}쪽)` : ''}`).join(', ') || '연결된 원문 없음'}</dd>
@@ -402,11 +408,11 @@ function step3() {
         <p class="af"><small>제안</small> ${nl(f.text)}</p><div class="dec">${[['apply', '반영'], ['edit', '직접 수정'], ['keep', '유지']].map(([m, l]) => `<button class="db ${dc.mode === m ? 'on' : ''}" data-a="dec" data-k="${esc(f.k)}" data-m="${m}">${l}</button>`).join('')}</div>
         ${dc.mode === 'edit' ? `<textarea data-edit="${esc(f.k)}" rows="3">${esc(dc.text ?? f.text)}</textarea>${f.target !== 'SUPPL' ? `<label class="note"><input type="checkbox" data-repl="${esc(f.k)}" ${dc.replace ? 'checked' : ''}> 칸 내용 전체를 이 문장으로 바꾸기(체크하지 않으면 덧붙여요)</label>` : ''}` : ''}</div>` });
       h += `</article>` });
-    h += `</section>` });
+    h += `</details>` });
   const pending = r.judgments.flatMap(j => j.fixes).filter(f => !d.decisions[f.k]).length;
-  h += `<section class="card"><h2>확정과 내려받기</h2><p class="sub">${pending ? `아직 선택하지 않은 제안이 ${pending}개 있어요. 선택하지 않은 제안은 유지로 저장돼요.` : '모든 제안을 골랐어요.'}</p>
-  <div class="act"><button class="btn big" data-a="confirm">수정 확정</button>${ver ? `<button class="ghost" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : ''}</div>
-  ${ver ? `<p class="note">확정 버전 v${ver.v} (${new Date(ver.at).toLocaleString('ko-KR')}). PDF는 이 버전으로 만들어요. 인쇄 창에서 'PDF로 저장'을 골라 주세요.</p>` : ''}</section>`;
+  h += `<section class="card"><h2>확정과 내려받기</h2><p class="sub">각 제안에서 반영, 직접 수정, 유지 중 하나를 고른 뒤 확정해 주세요. ${pending ? `아직 선택하지 않은 제안이 ${pending}개 있어요. 선택하지 않은 제안은 유지로 저장돼요.` : '모든 제안을 골랐어요.'}</p>
+  <div class="act"><button class="ghost" data-a="step" data-s="2">← 이전: 수업 의도</button><button class="btn big" data-a="confirm">수정 확정</button>${ver ? `<button class="ghost" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : ''}</div>
+  ${ver ? `<div class="donebox"><b>확정했어요!</b> PDF를 받으신 뒤 미션 화면으로 돌아가 팀과 증거 공백을 정리해 주세요. <a class="btn" href="./#m2">미션 02로 돌아가기 →</a></div><p class="note">확정 버전 v${ver.v} (${new Date(ver.at).toLocaleString('ko-KR')}). PDF는 이 버전으로 만들어요. 인쇄 창에서 'PDF로 저장'을 골라 주세요.</p>` : ''}</section>`;
   if (ver && ver.applied.length) h += `<section class="card"><h2>사례 공유 <small class="note">선택</small></h2><p class="sub">공유는 수정마다 따로 골라요. 이름, 과목명, 연락처를 지운 익명 문구만 전달돼요. 먼저 공개될 문구를 확인해 주세요.</p>
   ${ver.applied.map(a => { const p = sharePayload(a); const sb = d.shared && d.shared[`brief:${ver.v}:${a.k}`], sg = d.shared && d.shared[`guide:${ver.v}:${a.k}`];
     return `<details class="sh"><summary>${esc(p.element)} | ${esc(p.item)}</summary><dl><dt>기존 문구</dt><dd class="pre">${esc(p.before || '(없음)')}</dd>${p.comment ? `<dt>학생의 한마디</dt><dd>${esc(p.comment)}</dd>` : ''}<dt>놓친 수행</dt><dd>${esc(p.missed)}</dd><dt>확정 문구</dt><dd class="pre">${esc(p.after)}</dd></dl>
@@ -510,6 +516,7 @@ document.addEventListener('input', e => {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, d = S.diag;
   if (a === 'step') { S.step = +b.dataset.s; render(); scrollTo(0, 0) }
+  else if (a === 'setcode') { const c = (($('#pcode') || {}).value || '').trim(); if (!c) return; ls.set('eq-code', c); location.reload() }
   else if (a === 'pastebox') { d._paste = true; render(); $('#paste') && $('#paste').focus() }
   else if (a === 'pastego') { const txt = ($('#paste') || {}).value || ''; if (txt.trim().length < 30) return toast('붙여 넣은 내용이 너무 짧아요');
     d.readErr = ''; d.extractErr = ''; d.lines = txt.split('\n').map(t => ({ p: null, t })); d.fileName = ''; d.pages = 0; S.busy = '붙여 넣은 내용을 양식 칸에 맞추고 있어요'; render();
