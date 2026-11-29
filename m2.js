@@ -168,6 +168,14 @@ function buildQuestions() {
 function docForPrompt(d) {
   return cellIds(d).map(id => { const v = cellVal(id, d); return v ? `<${id}> (${cellName(id)}) ${v.replace(/\s+/g, ' ')}` : `<${id}> (${cellName(id)}) [비어 있음]` }).join('\n');
 }
+async function autoDiag() {
+  const d = S.diag; if (!d.extract) return;
+  d.diagErr = ''; buildQuestions(); S.busy = '진단하고 있어요(1분 정도)'; render();
+  try { await loadCriteria(); await diagnose();
+    d.result.judgments.flatMap(j => j.fixes).forEach(f => { d.decisions[f.k] = { mode: 'apply' } });
+    confirmVersion(); S.step = 3 } catch (err) { d.diagErr = String(err.message || err) }
+  S.busy = ''; save(true); render(); scrollTo(0, 0);
+}
 async function diagnose() {
   const d = S.diag;
   if (!S.crit.length) { d.result = computeResult([], d); d.result.noCriteria = true; save(true); return }
@@ -342,8 +350,8 @@ function render() {
   const r = route(); $$('.tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   if (r === 'op') return renderOp(); if (r === 'brief') return renderBrief(); return renderProf();
 }
-function stepper() { const d = S.diag; const names = ['강의계획서 불러오기', '수업 의도 확인하기', '내 수업 평가 성적표'];
-  return `<ol class="steps">${names.map((n, i) => `<li class="${S.step === i + 1 ? 'on' : ''} ${i + 1 < S.step ? 'done' : ''}"><button data-a="step" data-s="${i + 1}" ${i + 1 > maxStep() ? 'disabled' : ''}><b>${i + 1}단계</b>${n}</button></li>`).join('')}</ol>` }
+function stepper() { const d = S.diag; const names = ['강의계획서 올리기', '진단 결과'];
+  return `<ol class="steps">${names.map((n, i) => { const sn = i ? 3 : 1; return `<li class="${S.step === sn ? 'on' : ''} ${sn < S.step ? 'done' : ''}"><button data-a="step" data-s="${sn}" ${sn > maxStep() ? 'disabled' : ''}><b>${i + 1}단계</b>${n}</button></li>` }).join('')}</ol>` }
 const maxStep = () => { const d = S.diag; return d.result ? 3 : d.stage === 'extracted' ? 2 : 1 };
 function renderProf() {
   const d = S.diag; if (!d) return shell('<p class="note">불러오는 중이에요</p>');
@@ -361,21 +369,7 @@ function step1() {
   <div id="pastewrap" ${d._paste ? '' : 'hidden'}><textarea id="paste" rows="8" placeholder="강의계획서 내용을 붙여 넣어 주세요"></textarea><button class="btn" data-a="pastego">붙여넣은 내용 읽기</button></div>
   ${d.readErr ? `<div class="warnbox"><b>PDF를 읽지 못했어요.</b> ${esc(d.readErr)}<br><button class="ghost s" data-a="pastebox">텍스트 붙여넣기로 진행하기</button></div>` : ''}
   ${d.extractErr ? `<div class="warnbox"><b>내용을 정리하지 못했어요.</b> ${esc(d.extractErr)} 읽어 온 원문은 남아 있어요. <button class="ghost s" data-a="reextract">다시 시도</button></div>` : ''}</section>`;
-  if (d.stage !== 'start' && d.extract) {
-    const miss = Object.entries(d.fields).filter(([id, f]) => ['missing', 'unverified'].includes(f.status) && ['F01', 'F22', 'F24', 'F25', 'F26'].includes(id));
-    h += `<section class="card"><h2>추출 내용 확인 <small class="note">${esc(d.fileName || (d.source === 'paste' ? '붙여넣기' : ''))}${d.pages ? ', ' + d.pages + '쪽' : ''}</small></h2>
-    <p class="sub">${d.extract.full ? '전체 문서를 확인했어요. 틀린 곳이 있으면 해당 칸에서 바로 고쳐 주세요.' : '전체 문서가 확보되지 않았어요. 수정본은 「강의계획서 보완본」으로 나가요.'}${miss.length ? ` 확인이 필요한 항목이 ${miss.length}개 있어요: ${miss.map(([id]) => esc(FIELDS[id].name)).join(', ')}` : ''}</p>`;
-    h += `<details class="all"><summary>읽어 온 내용 전체 보기, 고치기</summary>`;
-    D.FORM.sections.forEach(s => {
-      h += `<h3 class="sec">${esc(s.title)}</h3>`;
-      if (s.fields) h += `<div class="fgrid ${s.kind}">${s.fields.map(([id, n]) => { const f = d.fields[id] || { status: 'missing', v: '' }; const long = s.kind === 'rows';
-        return `<label class="fd ${long ? 'long' : ''}"><span>${esc(n)} ${badge(f.status)} ${f.page ? `<small>${f.page}쪽</small>` : ''}</span>${long ? `<textarea data-f="${id}" rows="3">${esc(f.v)}</textarea>` : `<input data-f="${id}" value="${esc(f.v)}">`}</label>` }).join('')}</div>`;
-      else { const rows = d.tables[s.table] || []; h += rows.length ? `<div class="scroll"><table class="et"><thead><tr>${s.cols.map(([, n]) => `<th>${esc(n)}</th>`).join('')}<th>쪽</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r._unverified ? 'uv' : ''}">${s.cols.map(([c]) => `<td><textarea data-t="${s.table}.${i}.${c}" rows="2">${esc(r[c])}</textarea></td>`).join('')}<td class="c">${r.page || '-'}</td></tr>`).join('')}</tbody></table></div>${rows.some(r => r._unverified) ? '<p class="note warn">주황 줄은 원문과 대조되지 않았어요. 확인해 주세요.</p>' : ''}` : `<p class="note">${badge('missing')} 이 표를 찾지 못했어요. 필요하면 붙여넣기로 다시 읽어 주세요.</p>` }
-    });
-    h += `</details>`;
-    if (miss.length) h = h.replace('<details class="all">', `<div class="need"><b>먼저 확인해 주세요</b>${miss.map(([id]) => `<label class="fd long"><span>${esc(FIELDS[id].name)} ${badge(d.fields[id].status)}</span><textarea data-f="${id}" rows="3" placeholder="강의계획서에서 이 항목을 복사해 붙여 넣어 주세요">${esc(d.fields[id].v)}</textarea></label>`).join('')}</div><details class="all">`);
-    h += `<div class="act nav"><span></span><button class="btn big" data-a="toq">다음: 수업 의도 확인하기 →</button></div></section>`;
-  }
+  if (d.extract && !d.result) h += `<section class="card"><p>강의계획서를 읽었어요${d.fileName ? ` (${esc(d.fileName)})` : ''}.</p>${d.diagErr ? `<div class="warnbox">진단하지 못했어요. ${esc(d.diagErr)}</div>` : ''}<div class="act"><button class="btn big" data-a="autodiag" ${S.busy ? 'disabled' : ''}>진단하기 →</button></div></section>`;
   return h;
 }
 function step2() {
@@ -404,15 +398,14 @@ function step3() {
       <dt>기준 출처</dt><dd><span class="cat cat-${c.cat}">${esc(D.CAT[c.cat] || '')}</span> ${esc(c.doc)} ${esc(c.clause)} | ${esc(c.ver)} | ${esc(c.level || '권고')}</dd>
       <dt>진단 이유</dt><dd>${esc(j.reason)}${j.answer ? '<br><span class="tag">운영 기준은 확인됨, 강의계획서에 명시 필요</span>' : ''}</dd>${j.missed ? `<dt>놓친 수행</dt><dd>${esc(j.missed)}</dd>` : ''}</dl>`;
       j.fixes.forEach(f => { const dc = d.decisions[f.k] || {}; const before = cellVal(f.target);
-        h += `<div class="fx"><p class="fxh">수정 제안: <b>${esc(cellName(f.target))}</b> ${f.mode === 'replace' ? '(바꾸기)' : '(덧붙이기)'}</p>${f.target !== 'SUPPL' ? `<p class="bf"><small>지금</small> ${nl(before) || '<span class="note">비어 있음</span>'}</p>` : '<p class="note">원본 양식에 맞는 칸이 없어 별도 「과제, 평가 보완 안내」에 담는 제안이에요.</p>'}
-        <p class="af"><small>제안</small> ${nl(f.text)}</p><div class="dec">${[['apply', '반영'], ['edit', '직접 수정'], ['keep', '유지']].map(([m, l]) => `<button class="db ${dc.mode === m ? 'on' : ''}" data-a="dec" data-k="${esc(f.k)}" data-m="${m}">${l}</button>`).join('')}</div>
-        ${dc.mode === 'edit' ? `<textarea data-edit="${esc(f.k)}" rows="3">${esc(dc.text ?? f.text)}</textarea>${f.target !== 'SUPPL' ? `<label class="note"><input type="checkbox" data-repl="${esc(f.k)}" ${dc.replace ? 'checked' : ''}> 칸 내용 전체를 이 문장으로 바꾸기(체크하지 않으면 덧붙여요)</label>` : ''}` : ''}</div>` });
+        h += `<div class="fx"><p class="fxh">수정 제안: <b>${esc(cellName(f.target))}</b> ${f.mode === 'replace' ? '(바꾸기)' : '(덧붙이기)'}</p>${f.target !== 'SUPPL' ? `<p class="bfr"><small>지금</small> ${nl(before) || '<span class="note">비어 있음</span>'}</p>` : '<p class="note">원본 양식에 맞는 칸이 없어 별도 「과제, 평가 보완 안내」에 담는 제안이에요.</p>'}
+        <p class="af"><small>제안</small> ${nl(f.text)}</p></div>` });
       h += `</article>` });
     h += `</details>` });
   const pending = r.judgments.flatMap(j => j.fixes).filter(f => !d.decisions[f.k]).length;
-  h += `<section class="card"><h2>확정과 내려받기</h2><p class="sub">각 제안에서 반영, 직접 수정, 유지 중 하나를 고른 뒤 확정해 주세요. ${pending ? `아직 선택하지 않은 제안이 ${pending}개 있어요. 선택하지 않은 제안은 유지로 저장돼요.` : '모든 제안을 골랐어요.'}</p>
-  <div class="act"><button class="ghost" data-a="step" data-s="2">← 이전: 수업 의도</button><button class="btn big" data-a="confirm">수정 확정</button>${ver ? `<button class="ghost" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : ''}</div>
-  ${ver ? `<div class="donebox"><b>확정했어요!</b> PDF를 받으신 뒤 미션 화면으로 돌아가 팀과 증거 공백을 정리해 주세요. <a class="btn" href="./#m2">미션 02로 돌아가기 →</a></div><p class="note">확정 버전 v${ver.v} (${new Date(ver.at).toLocaleString('ko-KR')}). PDF는 이 버전으로 만들어요. 인쇄 창에서 'PDF로 저장'을 골라 주세요.</p>` : ''}</section>`;
+  h += `<section class="card"><h2>내려받기</h2><p class="sub">수정 제안을 모두 반영한 문서예요. 인쇄 창에서 'PDF로 저장'을 골라 주세요.</p>
+  <div class="act">${ver ? `<button class="btn" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : `<button class="btn" data-a="confirm">PDF 만들기</button>`}<button class="ghost" data-a="redo">다른 강의계획서로 다시 하기</button></div>
+  <div class="donebox">진단을 마쳤어요. 미션 화면으로 돌아가 <b>지금 평가로 확인하기 어려운 학생 행동 1개</b>를 적어 주세요. <a class="btn" href="./#m2">미션으로 돌아가기 →</a></div></section>`;
   if (ver && ver.applied.length) h += `<section class="card"><h2>사례 공유 <small class="note">선택</small></h2><p class="sub">공유는 수정마다 따로 골라요. 이름, 과목명, 연락처를 지운 익명 문구만 전달돼요. 먼저 공개될 문구를 확인해 주세요.</p>
   ${ver.applied.map(a => { const p = sharePayload(a); const sb = d.shared && d.shared[`brief:${ver.v}:${a.k}`], sg = d.shared && d.shared[`guide:${ver.v}:${a.k}`];
     return `<details class="sh"><summary>${esc(p.element)} | ${esc(p.item)}</summary><dl><dt>기존 문구</dt><dd class="pre">${esc(p.before || '(없음)')}</dd>${p.comment ? `<dt>학생의 한마디</dt><dd>${esc(p.comment)}</dd>` : ''}<dt>놓친 수행</dt><dd>${esc(p.missed)}</dd><dt>확정 문구</dt><dd class="pre">${esc(p.after)}</dd></dl>
@@ -498,7 +491,7 @@ document.addEventListener('change', async e => {
     try { const r = await readPdf(f); d.fileName = f.name; d.pages = r.pages; d.lines = r.lines; const chars = r.lines.reduce((a, l) => a + l.t.length, 0);
       if (chars < 200) { d.readErr = '글자를 읽을 수 없는 스캔 PDF로 보여요. 내용을 붙여 넣어 주세요.'; d._paste = true; S.busy = ''; save(); return render() }
       S.busy = '읽은 내용을 단국대 양식 칸에 맞추고 있어요(30초 정도)'; render();
-      const raw = r.lines.map(l => `[p${l.p}] ${l.t}`).join('\n'); const j = await extract(raw, true); applyExtract(j, 'pdf', raw);
+      const raw = r.lines.map(l => `[p${l.p}] ${l.t}`).join('\n'); const j = await extract(raw, true); applyExtract(j, 'pdf', raw); S.busy = ''; await autoDiag(); return;
       if (d.extract.unverified.length) toast('원문과 대조되지 않은 칸이 있어요. 주황 표시를 확인해 주세요');
     } catch (err) { if (!d.lines.length) { d.readErr = 'PDF를 열 수 없어요(' + (err.message || err) + ').'; d._paste = true } else d.extractErr = String(err.message || err) }
     S.busy = ''; save(); render(); }
@@ -520,13 +513,15 @@ document.addEventListener('click', async e => {
   else if (a === 'pastebox') { d._paste = true; render(); $('#paste') && $('#paste').focus() }
   else if (a === 'pastego') { const txt = ($('#paste') || {}).value || ''; if (txt.trim().length < 30) return toast('붙여 넣은 내용이 너무 짧아요');
     d.readErr = ''; d.extractErr = ''; d.lines = txt.split('\n').map(t => ({ p: null, t })); d.fileName = ''; d.pages = 0; S.busy = '붙여 넣은 내용을 양식 칸에 맞추고 있어요'; render();
-    try { const j = await extract(txt, false); applyExtract(j, 'paste', txt) } catch (err) { d.extractErr = String(err.message || err) } S.busy = ''; save(); render() }
+    try { const j = await extract(txt, false); applyExtract(j, 'paste', txt); S.busy = ''; await autoDiag(); return } catch (err) { d.extractErr = String(err.message || err) } S.busy = ''; save(); render() }
   else if (a === 'reextract') { const raw = d.lines.map(l => (l.p ? `[p${l.p}] ` : '') + l.t).join('\n'); S.busy = '다시 정리하고 있어요'; render(); try { d.extractErr = ''; applyExtract(await extract(raw, !!d.pages), d.pages ? 'pdf' : 'paste', raw) } catch (err) { d.extractErr = String(err.message || err) } S.busy = ''; save(); render() }
   else if (a === 'toq') { buildQuestions(); save(true); S.step = 2; render(); scrollTo(0, 0) }
   else if (a === 'ans') { d.answers[b.dataset.q] = { ...(d.answers[b.dataset.q] || {}), choice: b.dataset.v }; save(); render() }
+  else if (a === 'autodiag') { await autoDiag() }
   else if (a === 'diag') { d.diagErr = ''; S.busy = '등록된 기준으로 진단하고 있어요(1분 정도)'; render(); try { await loadCriteria(); await diagnose(); S.step = 3 } catch (err) { d.diagErr = String(err.message || err) } S.busy = ''; save(true); render(); scrollTo(0, 0) }
   else if (a === 'dec') { const k = b.dataset.k, m = b.dataset.m; d.decisions[k] = { ...(d.decisions[k] || {}), mode: m }; save(); render() }
-  else if (a === 'confirm') { const v = confirmVersion(); toast(`v${v.v}로 확정했어요`); render() }
+  else if (a === 'redo') { S.diag.result = null; S.diag.extract = null; S.diag.stage = 'start'; S.step = 1; save(true); render(); scrollTo(0, 0) }
+  else if (a === 'confirm') { if (!S.diag.result) return; d.result.judgments.flatMap(j => j.fixes).forEach(f => { if (!d.decisions[f.k]) d.decisions[f.k] = { mode: 'apply' } }); const v = confirmVersion(); toast(`v${v.v}로 확정했어요`); render() }
   else if (a === 'pdfA' || a === 'pdfB') { const v = d.versions[d.versions.length - 1]; if (!v) return; await loadCriteria(); (a === 'pdfA' ? pdfA : pdfB)(d, v) }
   else if (a === 'share') { const v = d.versions[d.versions.length - 1], it = v.applied.find(x => x.k === b.dataset.k); if (it) await share(b.dataset.kind, it, v) }
   else if (a === 'opclaim') { const { data, error } = await S.sb.rpc('m2_claim_op', { code: ($('#opcode') || {}).value || '' }); if (error || !data) return toast('운영자 코드가 맞지 않아요'); S.isOp = true; render() }

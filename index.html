@@ -213,7 +213,7 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .mrank .mb{font-size:12px;border-radius:999px;padding:2px 9px;background:#eef3fa;color:#005eb7;white-space:nowrap}.mrank .mb.s{background:#fde9ec;color:#c4122c}.mrank .mb.b{background:#f1ebff;color:#6b2fd6}
 .mrank details p{margin:0 12px 8px 44px;font-size:13.5px;word-break:keep-all}.mrank .tipm b{color:#b4500f}.mrank details p b{margin-right:4px}
 .conv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.conv button{border:1.5px solid #9cc0ea;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}.conv button.on{background:#005eb7;color:#fff;border-color:#005eb7}
-.vw{color:#b4500f;font-size:13.5px;margin:-4px 0 10px}.vw:empty{display:none}tr.rr td{background:#fff5f6}
+.rvneed{background:#fff6ec;border:1px solid #f6d3ad;border-radius:12px;padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vw{color:#b4500f;font-size:13.5px;margin:-4px 0 10px}.vw:empty{display:none}tr.rr td{background:#fff5f6}
 </style>
 </head>
 <body>
@@ -325,7 +325,7 @@ async function subscribe(){
   const {data,error}=await db.from('ws').select('id,data');
   clearTimeout(t);
   if(error){setNet('서버 연결 실패, 이 기기에 저장 중');return}
-  (data||[]).forEach(r=>{if(!dirty[r.id])cache[r.id]=r.data||{}});keepLocal();setNet('실시간 동기화 중');refreshAfter(true);
+  Object.keys(cache).forEach(k=>{if(!dirty[k])delete cache[k]});(data||[]).forEach(r=>{if(!dirty[r.id])cache[r.id]=r.data||{}});keepLocal();setNet('실시간 동기화 중');refreshAfter(true);
   db.channel('ws-all').on('postgres_changes',{event:'*',schema:'public',table:'ws'},p=>{
     const r=(p.new&&p.new.id)?p.new:p.old;if(!r||!r.id)return;const id=r.id;
     if(dirty[id]||busy[id])return;
@@ -418,7 +418,8 @@ function ignInner(S){
   const o=sd(),miss=missing(S);
   const prev=S.n>1?`<button class="ghost" data-act="go" data-s="${STAGES[S.n-2].id}">← 이전 미션</button>`:'';
   if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<LAST?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:(IS_OP()?'<button class="btn" data-act="book">가이드북 랩으로 →</button>':'<p><b>모든 미션을 마쳤어요. 수고 많으셨습니다!</b></p>')}`;
-  return `${prev}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
+  const skip=S.id==='s4'&&S.n<LAST?`<button class="ghost" data-act="go" data-s="${STAGES[S.n].id}">다음 미션으로 건너뛰기 →</button>`:'';
+  return `${prev}${skip}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
 }
 function missing(S){
   const o=sd(st.team,S.id);
@@ -483,7 +484,8 @@ function rvSumHTML(){
   return `<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span class="pill">스쿼드 심의 ${done}/${n*Math.max(1,rs.length)}</span><span class="pill">참여 교수 ${rs.length}명</span>${rs.map(o=>`<span class="pill">${esc(o.name||'교수')} ${rvDone(o)}/${n}</span>`).join('')}</div>
 <div class="scroll"><table class="rvt"><thead><tr><th>동사</th><th>승인</th><th>보류</th><th>거절</th><th>바꿀 동사, 이유</th></tr></thead><tbody>${rows.map(r=>r.v.kind==='r'?`<tr class="rr"><td><b>${esc(r.v.n)}</b><br><small class="note">지금 많이 쓰는 동사</small></td><td colspan="3" class="note">전환 카드</td><td>${conv(r)||'<span class="note">-</span>'}</td></tr>`:`<tr><td><b>${esc(r.v.n)}</b><br><small class="note">${KIND[r.v.kind]}</small></td><td>${r.c.ok}</td><td>${r.c.fix}</td><td>${r.c.no}</td><td>${r.notes.map(esc).join('<br>')||'<span class="note">-</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function rvMissing(){const me=myRv(),miss=[];{const n=verbList(st.team).length;if(rvDone(me)<n)miss.push(`내 심의 ${rvDone(me)}/${n}`)};const noWhy=Object.values(me.items).filter(x=>x&&(x.d==='fix'||x.d==='no')&&!String(x.fix||'').trim()).length;if(noWhy)miss.push(`이유가 빠진 보류, 거절 ${noWhy}개`);return miss}
+function rvMissing(){const n=verbList(st.team).length;if(teamRvs(st.team).some(o=>rvDone(o)>=n))return [];const me=myRv();return rvDone(me)<n?[`심의 ${rvDone(me)}/${n}`]:[]}
+function rvNeedHTML(){const me=myRv(),L=verbList(st.team);const need=L.map((v,i)=>({v,i,it:me.items[v.id]||{}})).filter(x=>(x.it.d==='fix'||x.it.d==='no')&&!String(x.it.fix||'').trim());return need.length?`<div class="rvneed"><b>이유를 추가하면 좋은 동사</b> ${need.map(x=>`<button class="ghost s" data-act="rv-go" data-i="${x.i}">${esc(x.v.n)} (${RV_D[x.it.d]})</button>`).join('')}</div>`:''}
 function rvSave(){save(rvId(st.team,myPid()),600)}
 function rvChapterMd(t){
   const {rows}=rvSummary(t);if(!rows.some(r=>r.c.ok+r.c.no+r.c.fix+Object.keys(r.to).length))return '〔심의 결과 미입력〕';
@@ -524,7 +526,7 @@ ${ta('behavior','확인하기 어려운 학생 행동',`예: ${EX[t]}`,2)}<p cla
     return `<div class="qi ${cls}"><span>${esc(q[0])}</span><div class="ops">${['행동','증거','방법'].map(x=>`<button class="${v===x?'pick':''}" data-act="quiz" data-q="${i}" data-v="${x}">${x}</button>`).join('')}</div>${v?`<div class="fb">${v===q[1]?'정확해요':'정답은 '+q[1]}: ${esc(q[2])}</div>`:''}</div>`}).join('')}</div></section>
 <section class="card" style="margin-top:16px"><h3>내 학생 행동에 맞는 증거와 평가 방식</h3>${refBox([['학생 행동',m2.behavior],['평가 항목',m1.item]])}
 ${ta('ev','이 행동을 했다고 판단할 수 있는 증거',`예: ${d.open}에 남는 기록`,2)}${sel('mode','평가 방식',['개방평가','보안평가','연결형(개방 후 보안 확인)'])}${ta('crit','그렇게 고른 기준',`예: ${d.sec}에는 보안평가가 맞아요`,2)}</section>`}
-  if(S.id==='s4')return `<section class="card"><h3>내 심의</h3><p class="sub">승인을 누르면 다음 동사로 넘어가요. 보류와 거절은 이유를 적어 주세요</p><div id="rv-card">${rvCardHTML()}</div></section>
+  if(S.id==='s4')return `<section class="card"><h3>내 심의</h3><p class="sub">팀 활동이에요. 팀에서 한 분만 심의해도 돼요. 승인을 누르면 다음 동사로 넘어가요</p><div id="rv-need">${rvNeedHTML()}</div><div id="rv-card">${rvCardHTML()}</div></section>
 <section class="card" style="margin-top:16px"><h3>스쿼드 심의 결과</h3><p class="sub">세 교수님의 판단과 이유가 동사별로 정리됩니다. 경매에 올릴 후보 동사를 여기서 골라요</p><div id="rv-sum">${rvSumHTML()}</div></section>`;
   if(S.id==='s5'){const L=verbList(t);
     return `<div class="grid2"><section class="card"><h3>우리 팀 후보와 득표</h3><p class="sub">경매판에서 받은 코인 수를 입력해요</p>
@@ -574,7 +576,7 @@ function live(){
   const p=$('#path');if(p)p.innerHTML=pathInner();
   const S=STAGES.find(y=>y.id===st.stage),g=$('#ign');if(g)g.innerHTML=ignInner(S);
   const rc=$('#recover');if(rc)rc.innerHTML=recoverInner();
-  if(st.stage==='s4'){const r=$('#rv-sum');if(r)r.innerHTML=rvSumHTML()}
+  if(st.stage==='s4'){const r=$('#rv-sum');if(r)r.innerHTML=rvSumHTML();const nd=$('#rv-need');if(nd)nd.innerHTML=rvNeedHTML()}
   {const mt=$('#mates');if(mt)mt.innerHTML=matesHTML(S)}
   {const w=$('#vw');if(w){const o=sd(),hit=vagueIn(st.stage==='s2'?o.behavior:[o.syl,o.r3].join(' '));w.textContent=hit.length?`'${hit.join(', ')}' 같은 표현은 관찰하기 어려워요. 학생이 보여 주는 행동 동사(예: ${toList(st.team).slice(0,4).map(v=>v.n).join(', ')})로 바꿔 볼까요?`:''}}
   if(st.stage==='s5')bars();
@@ -867,7 +869,7 @@ setInterval(()=>{if(st.view==='stage'){const S=STAGES.find(x=>x.id===st.stage),p
 render();
 (()=>{
   const C=window.SAVE_DKU||{};
-  try{const sp=new URLSearchParams(location.search);if(sp.has('admin')){localStorage.setItem('eq-op','1');}if(sp.get('admin')==='off')localStorage.removeItem('eq-op');}catch(e){}
+  try{const sp=new URLSearchParams(location.search);if(sp.has('reset')){Object.keys(localStorage).filter(k=>/^(eq-cache|eq-st|eq-pid|m2-)/.test(k)).forEach(k=>localStorage.removeItem(k));location.replace(location.pathname);return}if(sp.has('admin')){localStorage.setItem('eq-op','1');}if(sp.get('admin')==='off')localStorage.removeItem('eq-op');}catch(e){}
   try{const q=new URLSearchParams(location.search).get('code');if(q){localStorage.setItem('eq-code',q);history.replaceState(null,'',location.pathname)}}catch(e){}
   if(!C.supabaseUrl||!C.supabaseAnonKey||!window.supabase){setNet('이 기기에만 저장돼요');document.body.classList.add('no-ai');return}
   const headers={'x-ws-code':wsCode()};
