@@ -222,6 +222,7 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 <div id="toast" role="status"></div>
 <div id="fx" role="dialog" aria-live="polite"></div>
 <script>
+function IS_OP(){try{return localStorage.getItem('eq-op')==='1'}catch(e){return false}}
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,31 +240,31 @@ const LT={g:'확인 가능',y:'부분 확인',r:'확인 불가'};
 const AIOPT=['명시 없음','금지','제한 허용','허용+공개','필수 활용'];
 const STAGES=[
 {id:'s1',n:1,title:'상황 브리핑',sub:'우리 대학의 평가 현황을 본다',time:['10:10','10:35'],badge:'Scout',sec:'장 도입',
- story:'본부에서 긴급 브리핑이 도착했습니다. 첫 번째 미니특강 「단국대 강의계획서 분석」을 보면서, 우리 영역에서 평가가 가장 먼저 무너진 지점 세 곳을 찍어 주세요.',
+ story:'첫 미니특강을 보며 우리 영역 평가가 가장 먼저 무너진 지점 세 곳을 찍어 주세요.',
  mission:'우리 영역의 평가 쟁점 3가지를 학생 역량 관점으로 적어 주세요',req:['i1'],draft:['i1','i2','i3']},
 {id:'s2',n:2,title:'내 수업을 다시 쓰다',sub:'내 수업을 진단한다',time:['10:35','11:10'],badge:'Scanner',sec:'1절 기존 평가 진단',
- story:'이제 교수님 수업에 스캐너를 대 볼 차례예요. 강의계획서 한 과목을 올리면 학습목표, 수업활동, 과제와 평가, 채점 기준, AI 활용 안내를 진단하고 바로 쓸 수 있는 수정 문구까지 드려요. 결과는 교수님만 보실 수 있어요.',
+ story:'강의계획서 한 과목을 올리면 진단과 수정 문구를 드려요. 결과는 교수님만 보세요.',
  mission:'내 강의계획서를 진단하고 수정을 확정한 뒤, 팀이 함께 증거 공백을 정리해요',
  req:['gap'],draft:['gap']},
 {id:'s3',n:3,title:'증거 판별 훈련',sub:'좋은 평가의 기준을 배운다',time:['11:10','11:30'],badge:'Evidence Eye',sec:'공통 용어',
- story:'진짜 증거를 가려내는 눈을 장착할 시간입니다. 두 번째 미니특강 「AX 시대 좋은 평가란?」을 듣고, 여덟 개 아이템을 행동, 증거, 방법으로 판별해 주세요.',
+ story:'두 번째 미니특강을 듣고 여덟 개 아이템을 행동, 증거, 방법으로 판별해 주세요.',
  mission:'행동, 증거, 평가방법을 구분해 볼까요?',req:[],draft:[]},
 {id:'s4',n:4,title:'목표 동사 심의',sub:'영역별 학습목표와 평가방법을 심의한다',time:['11:30','12:10'],badge:'Card Alchemist',sec:'2절 학습목표와 확인할 증거 | 3절 개방평가와 보안평가 선택',
- story:'본부가 목표 동사 60종과 평가방법 카드 24종을 보내왔습니다. 교수님은 공통 동사 10개와 우리 영역 동사 10개, 모두 20개를 하나씩 열어 개방평가와 보안평가 후보를 보고 승인, 거절, 보완을 기록해 주세요. 세 교수님의 판단이 모이면, 스쿼드는 그 결과에서 가치관 경매에 가져갈 원칙 하나를 고릅니다.',
+ story:'동사 20개를 하나씩 보고 승인, 거절, 보완 중 하나를 골라 주세요.',
  mission:'20개 동사를 모두 심의하고, 경매에 가져갈 원칙 1개를 스쿼드가 함께 정해요',
  req:[],draft:[]},
 {id:'s5',n:5,title:'가치관 경매',sub:'타협할 수 없는 한 가지를 고른다',time:['13:00','13:40'],badge:'Value Keeper',sec:'평가 원칙(양보 불가 행동)',off:true,
- story:'다섯 스쿼드가 한자리에 모였습니다. 토큰 열 개로 “이것만큼은 AI에게 절대 양보할 수 없다”는 행동에 베팅해 주세요. 결과를 기록하면 우리 영역의 핵심 원칙이 확정됩니다.',
+ story:'토큰 열 개로 AI에게 양보할 수 없는 행동에 베팅하고 결과를 기록해 주세요.',
  mission:'우리 팀 후보의 득표, 양보할 수 없는 행동 1개, 대표 과제 2개를 입력해요',
  offList:['다섯 팀의 후보를 벽에 공개해요','한 사람당 토큰 10개로 동시에, 비공개로 베팅해요(우리 팀 후보에는 최대 3개)','최다, 최소 득표 후보의 “걸었던 이유 / 걸지 않은 이유”를 듣고 팀으로 돌아가요','최종 1개를 정하고 결과를 아래에 입력해요'],
  req:['final','task1'],draft:['why','task1','task2']},
 {id:'s6',n:6,title:'평가 리빌드',sub:'실제 평가를 다시 설계한다',time:['13:40','14:35'],badge:'Rebuilder',sec:'4절 대표 평가 재설계 2선',
- story:'원칙이 정해졌으니 이제 대표 과제를 다시 지을 시간입니다. 네 가지 정렬 체크를 모두 통과하면 ALIGNED 인증 스탬프가 찍힙니다.',
+ story:'대표 과제를 다시 짓고 네 가지 정렬 체크를 통과해 주세요.',
  mission:'대표 과제 2개의 평가 방식, 학생이 할 일, 증거, AI 조건, 핵심 루브릭을 쓰고 정렬을 스스로 점검해요',
  req:['t1.name','t1.todo','t1.r3'],draft:['t1.before','t1.todo','t1.ev','t1.ai','t1.r3','t1.r2','t1.r1','t2.before','t2.todo','t2.ev','t2.ai','t2.r3','t2.r2','t2.r1']},
 {id:'s7',n:7,title:'최종 보고',sub:'다섯 장을 한 권으로 묶는다',time:['14:35','15:00'],badge:'Author',sec:'장 요약 | 가이드북 편찬',
- story:'마지막 미션입니다. “무엇을 놓쳤고, 이제 무엇을 볼 수 있는가”를 한 줄씩 남겨 주세요. 다섯 스쿼드가 모두 클리어하면 단국대 평가 시스템이 복구되고 가이드북이 완성됩니다.',
- mission:'발표 문장 2개를 입력하고 미션을 클리어한 뒤, 가이드북 랩에서 우리 장 원고를 확인해요',req:['missed','found'],draft:['missed','found']}];
+ story:'무엇을 놓쳤고 이제 무엇을 볼 수 있는지 한 줄씩 남겨 주세요.',
+ mission:'발표 문장 2개를 입력하고 미션을 클리어해요',req:['missed','found'],draft:['missed','found']}];
 const RANKS=[[0,'신입 요원'],[300,'현장 요원'],[700,'증거 분석가'],[1200,'평가 설계자'],[1800,'마스터 리부터']];
 /* ---------- state & storage ---------- */
 const st={view:'title',team:null,stage:'s1',me:'',bookSel:'all'};
@@ -361,11 +362,11 @@ function pickHTML(){
 <button class="btn big" data-act="begin" ${st.team?'':'disabled'}>미션 시작</button></section>`;
 }
 function sideHTML(){
-  if(!st.team)return `<aside class="side"><div class="glass me"><div class="code">HQ</div><small>본부</small></div><div class="sidelinks"><button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="home">처음으로</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
+  if(!st.team)return `<aside class="side"><div class="glass me"><div class="code">HQ</div><small>본부</small></div><div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button>':''}<button class="ghost s" data-act="home">처음으로</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
   const d=DOM[st.team];
   return `<aside class="side"><div class="glass me"><div class="code" style="color:${d.color}">${d.code}</div><small>${esc(d.name)} 스쿼드${nm()?' | '+esc(nm())+' 교수님':''}</small><div id="xp">${xpInner(stats(st.team))}</div></div>
 <nav class="glass mlist" id="path" aria-label="미션 목록">${pathInner()}</nav>
-<div class="sidelinks"><button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button><button class="ghost s" data-act="pick">스쿼드 변경</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
+<div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
 }
 const xpInner=s=>`<div class="xp-l"><span><b>${esc(s.rank)}</b></span><span>${s.xp} XP</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
 function pathInner(){
@@ -393,7 +394,7 @@ ${S.off?`<section class="card off-card"><h3>미션 카드</h3><ol>${S.offList.ma
 function ignInner(S){
   const o=sd(),miss=missing(S);
   const prev=S.n>1?`<button class="ghost" data-act="go" data-s="${STAGES[S.n-2].id}">← 이전 미션</button>`:'';
-  if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<7?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:'<button class="btn" data-act="book">가이드북 랩으로 →</button>'}`;
+  if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<7?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:(IS_OP()?'<button class="btn" data-act="book">가이드북 랩으로 →</button>':'<p><b>모든 미션을 마쳤어요. 수고 많으셨습니다!</b></p>')}`;
   return `${prev}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
 }
 function missing(S){
@@ -545,7 +546,7 @@ ${tx(t+'.name','과제명',s5['task'+(i+1)]||'')}${sel(t+'.mode','평가 방식'
 ${[['a','양보 불가 행동이 루브릭의 최고 수준에 반영되었는가'],['b','증거가 AI만으로는 만들어질 수 없는 형태인가'],['c','AI 사용 조건이 학생이 오해하지 않게 기술되었는가'],['d','루브릭 기술어가 관찰 가능한 행동으로 표현되었는가']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="chk.${k}"><span>${l}</span></label>`).join('')}
 <div class="stamp ${all?'':'off'}" id="stamp"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#f05d2d" stroke-width="6"/><circle cx="50" cy="50" r="34" fill="none" stroke="#f05d2d" stroke-width="2"/><text x="50" y="57" text-anchor="middle" fill="#f05d2d" font-family="Instrument Serif" font-style="italic" font-size="20">Aligned</text></svg><span>${all?'ALIGNED: 설계 정렬 완료':'점검을 마치면 도장이 찍힘'}</span></div></section>`}
   if(S.id==='s7')return `<section class="card"><h3>발표 문장</h3><p class="sub">팀별 3분 발표의 핵심이며, 장 끝에 “이 장을 쓴 교수들의 한 줄”로 실립니다</p>${ta('missed','기존 평가에서 무엇을 놓쳤는가','',3)}${ta('found','다시 쓴 평가에서는 어떤 학생 역량을 확인할 수 있는가','',3)}</section>
-<section class="card" style="margin-top:16px"><h3>우리 장 미리보기</h3><p class="sub">지금까지의 입력으로 자동 조립된 ${esc(d.ch)}장 원고예요. 가이드북 랩에서 AI로 다듬을 수 있어요</p><div class="doc" style="max-height:420px;overflow:auto">${md2html(chapterMd(st.team))}</div></section>`;
+<section class="card" style="margin-top:16px"><h3>우리 장 미리보기</h3><p class="sub">지금까지의 입력으로 자동 조립된 ${esc(d.ch)}장 원고예요. 운영진이 다듬어 가이드북에 넣어요</p><div class="doc" style="max-height:420px;overflow:auto">${md2html(chapterMd(st.team))}</div></section>`;
   return '';
 }
 function renderStageBody(){const S=STAGES.find(x=>x.id===st.stage);$('#sbody').innerHTML=bodyHTML(S,DOM[st.team]);syncFields();live()}
@@ -665,6 +666,7 @@ function render(){
   const app=$('#app');
   if(st.view==='title'){app.innerHTML=titleHTML();return}
   if(st.view==='pick'){app.innerHTML=pickHTML();return}
+  if(!IS_OP()&&(st.view==='fac'||st.view==='book'))st.view=st.team?'stage':'pick';
   const inner=st.view==='fac'?facHTML():st.view==='book'?bookHTML():stageHTML();
   app.innerHTML=`<div class="shell">${sideHTML()}${inner}</div><div class="shell-foot"><footer class="foot"><span>© 2026 Hyeyeong Kim. All rights reserved. <a href="mailto:hykim26@dankook.ac.kr">hykim26@dankook.ac.kr</a></span><span>단국대학교 교육혁신원</span></footer></div>`;
   if(st.view==='book')fillBook();
@@ -675,7 +677,7 @@ function celebrate(S){
   const fx=$('#fx');
   fx.innerHTML=`<div class="in"><p class="clear">Mission Clear</p><h2>0${S.n} ${esc(S.title)} 완료!</h2>
 <p>배지 <span class="badge">${esc(S.badge)}</span> | +100 XP<br><span class="note">DKU 평가 시스템 복구율 ${recovery()}%</span></p>
-<button class="btn big" data-act="fxclose">${S.n<7?'다음 미션 →':'가이드북 랩으로 →'}</button></div>`;
+<button class="btn big" data-act="fxclose">${S.n<7?'다음 미션 →':(IS_OP()?'가이드북 랩으로 →':'완료')}</button></div>`;
   fx.classList.add('on');fx.dataset.next=S.n<7?STAGES[S.n].id:'book';
 }
 /* ---------- AI ---------- */
@@ -760,7 +762,7 @@ document.addEventListener('click',async e=>{
   else if(a==='stage'){st.view=st.team?'stage':'pick';render()}
   else if(a==='go'){st.stage=b.dataset.s;st.view='stage';keepSt();render();scrollTo(0,0)}
   else if(a==='ignite'){const S=STAGES.find(x=>x.id===st.stage);if(missing(S).length)return;const o=sd();o.done=true;o.at=new Date().toISOString();save(did(st.team,S.id),50);live();celebrate(S)}
-  else if(a==='fxclose'){const fx=$('#fx');fx.classList.remove('on');const n=fx.dataset.next;if(n==='book'){st.view='book';st.bookSel=st.team}else{st.stage=n;keepSt()}render();scrollTo(0,0)}
+  else if(a==='fxclose'){const fx=$('#fx');fx.classList.remove('on');const n=fx.dataset.next;if(n==='book'){if(IS_OP()){st.view='book';st.bookSel=st.team}}else{st.stage=n;keepSt()}render();scrollTo(0,0)}
   else if(a==='quiz'){const o=sd();o.ans=o.ans||{};o.ans['q'+b.dataset.q]=b.dataset.v;save(did(st.team,'s3'),300);renderStageBody()}
   else if(a==='prefill-cands'){const o=sd(),s4=cache[did(st.team,'s4')]||{};o.cands=o.cands||[];[s4.v1,s4.v2].forEach((v,i)=>{if(v&&v.core&&!(o.cands[i]&&o.cands[i].t)){o.cands[i]=Object.assign({},o.cands[i],{t:v.core})}});for(let i=0;i<3;i++)if(!o.cands[i])o.cands[i]={};save(did(st.team,'s5'),200);syncFields();live()}
   else if(a==='prefill-tasks'){const o=sd(),d=DOM[st.team];if(!(o.task1||'').trim())o.task1=d.tasks[0].join(': ');if(!(o.task2||'').trim())o.task2=d.tasks[1].join(': ');save(did(st.team,'s5'),200);syncFields();live()}
@@ -794,6 +796,7 @@ setInterval(()=>{if(st.view==='stage'){const S=STAGES.find(x=>x.id===st.stage),p
 render();
 (()=>{
   const C=window.SAVE_DKU||{};
+  try{const sp=new URLSearchParams(location.search);if(sp.has('admin')){localStorage.setItem('eq-op','1');}if(sp.get('admin')==='off')localStorage.removeItem('eq-op');}catch(e){}
   try{const q=new URLSearchParams(location.search).get('code');if(q){localStorage.setItem('eq-code',q);history.replaceState(null,'',location.pathname)}}catch(e){}
   if(!C.supabaseUrl||!C.supabaseAnonKey||!window.supabase){setNet('이 기기에만 저장돼요');document.body.classList.add('no-ai');return}
   const headers={'x-ws-code':wsCode()};
