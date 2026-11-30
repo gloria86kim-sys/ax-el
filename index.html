@@ -251,35 +251,35 @@ const LT={g:'확인 가능',y:'부분 확인',r:'확인 불가'};
 const AIOPT=['명시 없음','금지','제한 허용','허용+공개','필수 활용'];
 const EX={A:'처음 보는 구절에서 원문 근거를 직접 찾아 해석하는 행동',B:'조건이 바뀌었을 때 해결안을 다시 판단하는 행동',C:'추가 정보가 들어왔을 때 판단을 고치고 그 근거를 설명하는 행동',D:'핵심 기법을 직접 수행하고 수정한 이유를 설명하는 행동',E:'예상 밖의 학습자 반응에 맞춰 설명과 활동을 바꾸는 행동'};
 const STAGES=[
-{id:'s1',n:1,own:1,title:'고칠 평가 항목 고르기',sub:'오프닝, 미니특강 ①',time:['10:00','10:25'],badge:'Scout',sec:'1절 기존 평가 진단',
+{id:'s1',n:1,own:1,title:'고칠 평가 항목 고르기',sub:'오프닝, 미니특강 ①',time:['10:00','10:30'],badge:'Scout',sec:'1절 기존 평가 진단',
  story:'가져오신 강의계획서에서 오늘 고칠 평가 항목 1개를 고르고, 특강을 들으며 점검할 쟁점을 적어 주세요.',
  mission:'과목, 고칠 평가 항목, 지금 적힌 문구, 점검할 쟁점을 입력해요',req:['course','item','issue'],draft:['issue']},
-{id:'s2',n:2,own:1,title:'내 수업의 현재를 쓰다',sub:'사이트 개인 진단',time:['10:25','10:50'],badge:'Scanner',sec:'1절 기존 평가 진단',
+{id:'s2',n:2,own:1,title:'내 수업의 현재를 쓰다',sub:'사이트 개인 진단',time:['10:30','10:55'],badge:'Scanner',sec:'1절 기존 평가 진단',
  story:'강의계획서를 진단하고, 지금 평가로는 확인하기 어려운 학생 행동 1개를 적어 주세요.',
  mission:'진단을 마치고 확인하기 어려운 학생 행동 1개를 입력해요',req:['behavior'],draft:['behavior','why']},
-{id:'s3',n:3,own:1,title:'좋은 평가의 기준',sub:'미니특강 ②',time:['10:50','11:05'],badge:'Evidence Eye',sec:'2절 증거 | 3절 개방평가와 보안평가',
+{id:'s3',n:3,own:1,title:'좋은 평가의 기준',sub:'미니특강 ②',time:['10:55','11:10'],badge:'Evidence Eye',sec:'2절 증거 | 3절 개방평가와 보안평가',
  story:'특강을 들으며 행동, 증거, 방법을 구분하고, 내 학생 행동에 맞는 증거와 평가 방식을 골라 주세요.',
  mission:'판별 8개를 마치고 증거, 평가 방식, 선택 기준을 입력해요',req:['ev','mode','crit'],draft:['ev','crit']},
-{id:'s4',n:4,own:1,title:'동사 카드 심의',sub:'동사와 평가를 쓰다',time:['11:05','11:30'],badge:'Card Alchemist',sec:'2절 학습목표와 확인할 증거',
+{id:'s4',n:4,own:1,title:'동사 카드 심의',sub:'동사와 평가를 쓰다',time:['11:10','11:35'],badge:'Card Alchemist',sec:'2절 학습목표와 확인할 증거',
  story:'동사 20개를 하나씩 보고 승인, 보류, 거절 중 하나를 골라 주세요. 보류와 거절은 이유를 남겨요.',
  mission:'동사 20개를 모두 심의해요',req:[],draft:[]},
-{id:'s5',n:5,title:'코인 경매',sub:'핵심 수행을 쓰다',time:['11:30','11:45'],badge:'Value Keeper',sec:'장 머리 | 핵심 수행',off:true,
+{id:'s5',n:5,title:'코인 경매',sub:'핵심 수행을 쓰다',time:['11:35','12:00'],badge:'Value Keeper',sec:'장 머리 | 핵심 수행',off:true,
  story:'코인 10개로 우리 영역에서 AI에게 양보할 수 없는 동사에 걸고, 팀의 결론을 입력해 주세요.',
  mission:'팀 공통동사 1개, 학생이 직접 보여줄 행동 1문장, 대표 과제 1건을 입력해요',
  offList:['팀마다 동사 카드 심의 결과에서 후보 동사 1~2장을 경매판에 올려요','한 사람당 코인 10개를 동시에, 비공개로 걸어요(우리 팀 후보에는 최대 3개)','최다, 최소 득표 동사의 이유를 짧게 듣고 팀으로 돌아가요','팀 공통동사 1개, 행동 1문장, 대표 과제 1건을 정해 아래에 입력해요'],
  req:['verb','act','task'],draft:['act']},
-{id:'s6',n:6,title:'팀 재설계',sub:'한 과제를 함께 다시 쓰다',time:['11:55','12:40'],badge:'Rebuilder',sec:'4절 대표 평가 재설계',
+{id:'s6',n:6,title:'팀 재설계',sub:'한 과제를 함께 다시 쓰다',time:['13:00','13:45'],badge:'Rebuilder',sec:'4절 대표 평가 재설계',
  story:'팀 공통동사를 적용해 대표 과제 1건을 함께 다시 써 주세요. 팀 재설계 시트에 먼저 쓰고 옮겨도 좋아요.',
  mission:'수행 증거, 개방평가와 보안평가 조건, 학생 지시문, 3수준 루브릭을 입력해요',
  req:['t1.name','t1.ev','t1.cond','t1.guide','t1.r3','t1.r2','t1.r1'],draft:['t1.before','t1.ev','t1.cond','t1.guide','t1.r3','t1.r2','t1.r1']},
-{id:'s7',n:7,own:1,title:'내 강의계획서를 다시 쓰다',sub:'개인 재설계',time:['12:40','13:20'],badge:'Author',sec:'4절 과목별 적용 사례',
+{id:'s7',n:7,own:1,title:'내 강의계획서를 다시 쓰다',sub:'개인 재설계',time:['13:45','14:25'],badge:'Author',sec:'4절 과목별 적용 사례',
  story:'아침에 고른 평가 항목 1건을 고쳐 주세요. 이 화면이 그대로 개인 평가 개정안이 됩니다.',
  mission:'강의계획서 기재문, 학생용 과제 지시문, AI 사용 안내, 핵심 채점 기준을 완성해요',
  req:['mode','syl','guide','ai','crit','r3','r2','r1'],draft:['syl','guide','ai','r3','r2','r1']},
-{id:'s8',n:8,title:'세 과목 비교',sub:'우리 영역의 기준을 뽑다',time:['13:20','13:30'],badge:'Analyst',sec:'장 머리 | 3절 조건',
+{id:'s8',n:8,title:'세 과목 비교',sub:'우리 영역의 기준을 뽑다',time:['14:25','14:35'],badge:'Analyst',sec:'장 머리 | 3절 조건',
  story:'세 분의 개정안을 나란히 놓고, 공통 원칙 1개와 과목에 따라 달라지는 조건 1개를 정해 주세요.',
  mission:'공통 원칙과 달라지는 조건을 입력해요',req:['prin','vary'],draft:['prin','vary']},
-{id:'s9',n:9,title:'우리의 기준을 발표하다',sub:'공통사항 발표, 수합',time:['13:30','14:00'],badge:'Speaker',sec:'장 요약',
+{id:'s9',n:9,title:'우리의 기준을 발표하다',sub:'공통사항 발표, 수합',time:['14:35','15:00'],badge:'Speaker',sec:'장 요약',
  story:'팀당 3분, 공통 원칙, 세 과목에 적용해 본 결과, 적용 시 주의할 조건 순서로 발표해요.',
  mission:'적용 결과와 주의할 조건을 입력하고 발표 화면을 띄워요',req:['result','caution'],draft:['result','caution']}];
 const LAST=STAGES.length;
@@ -737,9 +737,9 @@ function toolkitHTML(kind){
   const sheet=(rows)=>`<table class="blank">${rows.map(r=>`<tr><th>${r}</th><td></td></tr>`).join('')}</table>`;
   if(kind==='verbs')return ORDER.map(t=>`<section class="page">${H(`동사 카드 | ${t}장 ${DOM[t].name}`,'빨강 4장은 지금 많이 쓰는 동사, 나머지 16장은 평가 동사입니다. 점선을 따라 잘라 쓰세요')}<div class="cards">${verbList(t).map(v=>v.kind==='r'?`<div class="vc r"><span class="k">${KIND.r}</span><span class="v">${esc(v.n)}</span><p class="e">${esc(pctTxt(v,t))}</p><p class="e">${esc(v.tip)}</p><div class="d">바꿀 평가 동사: </div></div>`:`<div class="vc"><span class="k">${KIND[v.kind]} | ${esc(pctTxt(v,t))}</span><span class="v">${esc(v.n)}</span><p class="e">${esc(v.ex)}</p><div class="ml2">${v.m.map((i,k)=>`<span>${k+1}. ${esc(METHODS[i])} <i>${MODE[AXV.M[i][1]]}</i></span>`).join('')}</div><p class="e tp">주의: ${esc(v.tip)}</p><div class="d">□ 승인　□ 보류　□ 거절　이유: </div></div>`).join('')}</div></section>`).join('');
   if(kind==='auction')return `<section class="page">${H('코인 경매판','팀마다 후보 동사 1~2장을 올리고, 코인을 비공개로 동시에 겁니다. 우리 팀 후보에는 최대 3개')}<table class="blank"><thead><tr><th>팀</th><th>후보 동사</th><th>코인 합계</th></tr></thead>${ORDER.map(t=>`<tr><th>${t}. ${esc(DOM[t].name)}</th><td></td><td></td></tr>`).join('')}</table>${sheet(['최다 득표 동사와 이유','최소 득표 동사와 이유'])}</section><section class="page">${H('코인','한 사람당 10개. 잘라서 나눠 주세요')}${[0,1,2].map(()=>`<div class="coins">${Array.from({length:10},()=>'<div class="coin">AX</div>').join('')}</div>`).join('')}</section>`;
-  if(kind==='team')return ORDER.map(t=>`<section class="page">${H(`팀 재설계 시트 | ${t}장 ${DOM[t].name}`,'11:55~12:40. A3로 확대 인쇄를 권합니다. 다 쓰면 6미션 화면에 옮겨 주세요')}${sheet(['팀 공통동사','학생이 직접 보여줄 행동','대표 과제명, 평가 방식','고치기 전 과제','수행 증거','개방평가와 보안평가 조건','학생 지시문'])}<table class="blank"><thead><tr><th>수준</th><th style="width:auto">핵심 행동:</th></tr></thead><tr><th>우수</th><td></td></tr><tr><th>보통</th><td></td></tr><tr><th>미흡</th><td></td></tr></table></section>`).join('');
-  if(kind==='mine')return `<section class="page">${H('개인 재설계 시트','12:40~13:20. 손으로 먼저 쓰고 7미션 화면에 옮기면 개인 평가 개정안이 됩니다')}${sheet(['과목, 평가 항목','평가 방식(개방, 보안, 연결형)','강의계획서 기재문(수정 전)','강의계획서 기재문(수정 후)','학생용 과제 지시문','AI 사용 안내(허용, 금지, 공개 방법)'])}<table class="blank"><thead><tr><th>수준</th><th style="width:auto">핵심 채점 기준:</th></tr></thead><tr><th>우수</th><td></td></tr><tr><th>보통</th><td></td></tr><tr><th>미흡</th><td></td></tr></table></section>`;
-  if(kind==='compare')return `<section class="page">${H('세 과목 비교 시트','13:20~13:30. 세 분의 개정안을 나란히 놓고 같은 점과 다른 점에 표시해요')}<table class="blank"><thead><tr><th></th><th>과목 1</th><th>과목 2</th><th>과목 3</th></tr></thead>${['평가 항목','평가 방식','수행 증거','AI 사용 안내','핵심 채점 기준'].map(r=>`<tr><th>${r}</th><td></td><td></td><td></td></tr>`).join('')}</table>${sheet(['공통 원칙 1개','과목에 따라 달라지는 조건 1개'])}</section><section class="page">${H('3분 발표 메모','공통 원칙 → 세 과목에 적용해 본 결과 → 적용 시 주의할 조건')}${sheet(['① 공통 원칙(30초)','② 세 과목에 적용해 본 결과(1분 30초)','③ 적용 시 주의할 조건(1분)'])}</section>`;
+  if(kind==='team')return ORDER.map(t=>`<section class="page">${H(`팀 재설계 시트 | ${t}장 ${DOM[t].name}`,'13:00~13:45. A3로 확대 인쇄를 권합니다. 다 쓰면 6미션 화면에 옮겨 주세요')}${sheet(['팀 공통동사','학생이 직접 보여줄 행동','대표 과제명, 평가 방식','고치기 전 과제','수행 증거','개방평가와 보안평가 조건','학생 지시문'])}<table class="blank"><thead><tr><th>수준</th><th style="width:auto">핵심 행동:</th></tr></thead><tr><th>우수</th><td></td></tr><tr><th>보통</th><td></td></tr><tr><th>미흡</th><td></td></tr></table></section>`).join('');
+  if(kind==='mine')return `<section class="page">${H('개인 재설계 시트','13:45~14:25. 손으로 먼저 쓰고 7미션 화면에 옮기면 개인 평가 개정안이 됩니다')}${sheet(['과목, 평가 항목','평가 방식(개방, 보안, 연결형)','강의계획서 기재문(수정 전)','강의계획서 기재문(수정 후)','학생용 과제 지시문','AI 사용 안내(허용, 금지, 공개 방법)'])}<table class="blank"><thead><tr><th>수준</th><th style="width:auto">핵심 채점 기준:</th></tr></thead><tr><th>우수</th><td></td></tr><tr><th>보통</th><td></td></tr><tr><th>미흡</th><td></td></tr></table></section>`;
+  if(kind==='compare')return `<section class="page">${H('세 과목 비교 시트','14:25~14:35. 세 분의 개정안을 나란히 놓고 같은 점과 다른 점에 표시해요')}<table class="blank"><thead><tr><th></th><th>과목 1</th><th>과목 2</th><th>과목 3</th></tr></thead>${['평가 항목','평가 방식','수행 증거','AI 사용 안내','핵심 채점 기준'].map(r=>`<tr><th>${r}</th><td></td><td></td><td></td></tr>`).join('')}</table>${sheet(['공통 원칙 1개','과목에 따라 달라지는 조건 1개'])}</section><section class="page">${H('3분 발표 메모','공통 원칙 → 세 과목에 적용해 본 결과 → 적용 시 주의할 조건')}${sheet(['① 공통 원칙(30초)','② 세 과목에 적용해 본 결과(1분 30초)','③ 적용 시 주의할 조건(1분)'])}</section>`;
   return '';
 }
 function presentHTML(){
