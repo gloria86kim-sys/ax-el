@@ -225,6 +225,9 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .card.step{display:flex;gap:14px;align-items:flex-start}.sn{flex:none;width:36px;height:36px;border-radius:50%;background:#005eb7;color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px}
 .infoc .big{font-size:20px;line-height:1.6;word-break:keep-all;margin:0 0 8px}details.opt{margin-top:6px}details.opt summary{cursor:pointer;color:#005eb7;font-size:14px}
 .path button.info{opacity:.75}.pill.warn{background:#fff0e0;color:#a24a00}
+.dare{border:2px solid #ffc400}.seeri-go{background:#1b1f3b}#seeri-out{margin-top:14px}.seeri-say{display:flex;gap:12px;align-items:flex-start}.seeri-say img{width:64px;height:92px;object-fit:cover;object-position:top;flex:none}
+.say{position:relative;flex:1;background:#fff;border:2px solid #005eb7;border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.7;word-break:keep-all;max-height:420px;overflow:auto}.say:before{content:'';position:absolute;left:-10px;top:24px;border:9px solid transparent;border-right-color:#005eb7;border-left:0}
+.seeri-time{font-size:18px;margin:12px 0 6px;text-align:center}.seeri-time b{color:#e8243a;font-size:26px}.reframe{background:#1b1f3b;color:#fff;border-radius:16px;padding:14px 18px;font-size:16px;line-height:1.7;text-align:center}.reframe b{color:#ffc400}
 </style>
 </head>
 <body>
@@ -267,7 +270,7 @@ const STAGES=[
 {id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'단국대 강의계획서 분석',time:['10:15','10:30'],badge:'Listener',sec:'',
  story:'편하게 들어 주세요. 다음 시간에 내 강의계획서를 진단해요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
 {id:'s2',n:3,own:1,title:'개인 진단',sub:'내 수업의 현재를 쓰다',time:['10:30','10:55'],badge:'Scanner',sec:'1절 기존 평가 진단',
- story:'강의계획서를 올려 진단을 받고, 세 칸만 채워 주세요.',mission:'과목, 고칠 평가 항목, 확인하기 어려운 학생 행동',req:['course','item','behavior'],draft:['behavior']},
+ story:'진단을 받고, 쎄리에게 내 과제를 맡겨 본 뒤, 학생이 직접 해내야 하는 일을 적어 주세요.',mission:'진단 → 쎄리에게 요청하기 → 학생이 직접 해내야 하는 일',req:['course','item','behavior'],draft:['behavior']},
 {id:'o3',n:4,info:1,own:1,title:'미니특강 ②',sub:'AX 시대 좋은 평가란?',time:['10:55','11:10'],badge:'Listener',sec:'',
  story:'편하게 들어 주세요. 다음 시간에 동사 카드를 심의해요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
 {id:'s4',n:5,own:1,title:'동사 카드',sub:'동사와 평가를 쓰다',time:['11:10','11:35'],badge:'Card Alchemist',sec:'2절 학습목표와 확인할 증거',
@@ -375,7 +378,7 @@ function titleHTML(){
 <p class="hello">Welcome, AX-EL Professors</p>
 <h1>단국대를 구해주세요!</h1>
 <p class="welcome">AX-EL 펠로우 <b id="wname">${esc(n||'ㅇㅇㅇ')}</b>교수님, 환영합니다!</p><div class="start glass mini two"><input id="heroName" value="${esc(st.me)}" placeholder="교수님 성함" aria-label="교수님 성함" autocomplete="name"><input id="heroCode" value="${esc(wsCode())}" placeholder="입장 코드" aria-label="워크숍 입장 코드" autocomplete="off"><button class="btn go" data-act="start">출발!</button></div>
-<section class="alert" role="alert"><div class="alert-h"><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 1 L25 23 H1 Z" fill="#fff"/><rect x="11.8" y="8" width="2.4" height="8" rx="1.2" fill="#e8243a"/><circle cx="13" cy="19" r="1.4" fill="#e8243a"/></svg><b>EMERGENCY ALERT</b><span class="blink"></span><span class="alert-t">단국대 평가 시스템 경보 발령</span></div><p>2026년 겨울, 단국대에 비상이 걸렸습니다. AI가 과제를 대신 끝내 주면서 성적표는 멀쩡한데 학생의 진짜 실력은 보이지 않게 되었습니다. 평가를 다시 쓸 수 있는 건 수업을 가장 잘 아는 교수님들뿐. 다섯 스쿼드로 출동해 시간표대로 미션을 클리어하면, 단국대 평가 시스템이 복구되고 <b>AX 평가 가이드북</b>이 완성됩니다.</p></section></div>
+<section class="alert" role="alert"><div class="alert-h"><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 1 L25 23 H1 Z" fill="#fff"/><rect x="11.8" y="8" width="2.4" height="8" rx="1.2" fill="#e8243a"/><circle cx="13" cy="19" r="1.4" fill="#e8243a"/></svg><b>EMERGENCY ALERT</b><span class="blink"></span><span class="alert-t">단국대 평가 시스템 경보 발령</span></div><p>2026년 겨울, 단국대에 비상이 걸렸습니다. AI가 과제를 대신 끝내 주면서 성적표는 멀쩡한데 학생의 진짜 실력은 보이지 않게 되었습니다. 오늘의 질문은 AI를 막을 것인가, 허용할 것인가가 아닙니다. <b>학생이 직접 해내야 하는 일은 무엇인가</b>입니다. 평가를 다시 쓸 수 있는 건 수업을 가장 잘 아는 교수님들뿐. 다섯 스쿼드로 출동해 시간표대로 미션을 클리어하면, 단국대 평가 시스템이 복구되고 <b>AX 평가 가이드북</b>이 완성됩니다.</p></section></div>
 <figure class="art"><img src="hero.webp" width="1600" height="837" alt="망토를 두른 두 히어로가 1위 트로피 양옆에 서 있는 일러스트"></figure>
 <div class="ground">
 
@@ -519,18 +522,37 @@ function matesHTML(S){
   return '';
 }
 const seeriBtn=(l)=>`<div class="seeri-cta"><img src="heroes/E.webp" alt=""><div><b>${l}</b><small>지금까지 입력한 내용으로 쎄리가 빈 칸을 채워 드려요. 읽고 고치기만 하세요</small></div><button class="btn big" data-act="draft">쎄리 초안 받기</button></div>`;
-function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT 시간이에요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요.',o2:'단국대 강의계획서에서 평가가 어떻게 쓰이는지 들어요.',o3:'학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.'}[S.id];
+function sylTasks(){try{const d=JSON.parse(localStorage.getItem('m2-mine')||'null');if(!d)return null;const tb=d.tables||{};
+  const ev=(tb.T2||[]).map(r=>[r.cat,r.ratio?r.ratio+'%':'',r.note].filter(Boolean).join(' ')).filter(Boolean);
+  const as=[...new Set((tb.T1||[]).map(r=>String(r.assign||'').trim()).filter(Boolean))];
+  const txt=[as.length?'[과제] '+as.join(' / '):'',ev.length?'[평가방법] '+ev.join(' / '):''].filter(Boolean).join('\n');
+  return {course:((d.fields||{}).F01||{}).v||'',text:txt}}catch(e){return null}}
+function seeriOutHTML(txt,sec){return `<div class="seeri-say"><img src="heroes/E.webp" alt=""><div class="say">${esc(txt).replace(/\n/g,'<br>')}</div></div>${sec?`<p class="seeri-time">쎄리가 이 답안을 쓰는 데 <b>${sec}초</b> 걸렸어요</p><div class="reframe"><b>막을까요, 허용할까요?</b> 오늘의 질문은 그게 아니에요.<br>이 과제에서 <b>학생이 직접 해내야 하는 일은 무엇일까요?</b> 아래 3번에 적어 주세요.</div>`:''}`}
+async function seeriTry(){
+  const o=sd(),out=$('#seeri-out');const course=o.course||'(과목명 미입력)',item=o.item||'',src=String(o.tasktxt||'').trim();
+  const rule='규칙: 가운뎃점과 줄표는 쓰지 않음. 교수를 비하하지 않고 장난스럽고 유쾌한 말투(~요)를 씀. 실존 문헌이나 통계를 지어내지 않음.';
+  const p=src?`너는 단국대 AX-EL 홍보대사 AI "쎄리"임. 아래는 「${course}」 과목 강의계획서에 적힌 시험과 과제임.\n${src}\n${item?'교수가 고르려는 평가 항목: '+item+'\n':''}\n[요청]\n1. 첫 줄: "교수님, 이 과제 제가 지금 해 볼게요!"\n2. 이 중 비중이 가장 큰 과제 하나를 골라, 대학생 A+ 수준의 실제 답안을 씀. 소제목 2~3개, 구체적인 내용, 600자 내외.\n3. 마지막 줄: 학생들도 이 정도는 금방 낼 수 있다는 유쾌하게 약 올리는 한 문장.\n${rule}`
+   :`너는 단국대 AX-EL 홍보대사 AI "쎄리"임. 「${course}」 과목${item?'(평가 항목: '+item+')':''}의 강의계획서에는 과제 지시문이 적혀 있지 않음.\n[요청]\n1. "교수님은 이 과목에서 이런 과제를 내시겠죠?"로 시작해, 이 과목에서 낼 법한 과제 지시문 1개를 2~3문장으로 짐작해 제시함.\n2. 그 과제 답안의 도입부를 실제로 300자 정도 써 보임.\n3. 마지막 줄: "저 그거 30분 안에 다 끝낼 수 있어요" 같은 유쾌하게 약 올리는 한 문장.\n${rule}`;
+  const t0=Date.now();out.innerHTML=seeriOutHTML('쎄리가 과제를 읽는 중이에요…');
+  try{const r=await ask(p,txt=>{const b=out.querySelector('.say');if(b)b.innerHTML=esc(txt).replace(/\n/g,'<br>')});
+    const sec=Math.max(1,Math.round((Date.now()-t0)/1000));o.seeri=r.text.trim();o.seeriSec=sec;save(docId(st.team,'s2'),200);out.innerHTML=seeriOutHTML(o.seeri,sec)}
+  catch(e){if(!(e&&e.name==='AbortError'))out.innerHTML=`<p class="need">쎄리가 답하지 못했어요. 원인: ${esc((e&&e.message)||e)}</p>`}
+}
+function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT 시간이에요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요. 오늘 우리가 함께 찾을 것은 하나예요. 학생이 직접 해내야 하는 일은 무엇인가.',o2:'단국대 강의계획서에서 평가가 어떻게 쓰이는지 들어요.',o3:'학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.'}[S.id];
   return `<section class="card infoc"><p class="big">${esc(msg)}</p><p class="note">이 시간에는 입력할 것이 없어요. 끝나면 아래 <b>미션 클리어</b>를 눌러 주세요.</p></section>`}
 function bodyHTML(S,d){
   if(S.info)return infoBody(S);
   const o=sd(),t=st.team,m1=myOf(t,'s2'),m2=m1,m3={},t5=cache[did(t,'s5')]||{},t8=cache[did(t,'s8')]||{};
   const rub=(pre,head)=>`<div class="f"><span>3수준 루브릭 | ${esc(head)}</span></div><div class="rub"><b>우수</b>${ta(pre+'r3','우수 수준','관찰할 수 있는 행동으로 써 주세요',2).replace('class="f"','class="f" style="margin:0"')}<b>보통</b>${ta(pre+'r2','보통 수준','',2).replace('class="f"','class="f" style="margin:0"')}<b>미흡</b>${ta(pre+'r1','미흡 수준','',2).replace('class="f"','class="f" style="margin:0"')}</div>`;
-  if(S.id==='s2')return `<section class="card step"><span class="sn">1</span><div><h3>강의계획서 진단 받기</h3><p class="sub">PDF를 올리면 자동으로 진단해요(1분). 결과는 교수님만 봐요</p><a class="btn big" href="rehearsal.html#prof" style="text-decoration:none;display:inline-flex">진단하러 가기</a></div></section>
-<section class="card step"><span class="sn">2</span><div style="flex:1"><h3>세 칸만 채워 주세요</h3>
+  if(S.id==='s2'){const tk=sylTasks();return `<section class="card step"><span class="sn">1</span><div><h3>강의계획서 진단 받기</h3><p class="sub">PDF를 올리면 자동으로 진단해요(1분). 결과는 교수님만 봐요</p><a class="btn big" href="rehearsal.html#prof" style="text-decoration:none;display:inline-flex">진단하러 가기</a></div></section>
+<section class="card step dare"><span class="sn">2</span><div style="flex:1"><h3>쎄리에게 내 과제 맡겨 보기</h3><p class="sub">교수님의 시험이나 과제를 AI가 얼마나 잘 해내는지 직접 보세요</p>
 <div class="grid2">${tx('course','과목명','예: 교과목명')}${tx('item','오늘 고칠 평가 항목','예: 기말 보고서 30%')}</div>
-${ta('behavior','지금 평가로는 확인하기 어려운 학생 행동',`예: ${EX[t]}`,2)}<p class="vw" id="vw"></p>
-<details class="opt"><summary>더 적고 싶으시면(선택)</summary>${ta('now','지금 강의계획서에 적힌 평가 문구','강의계획서 평가방법 칸의 문장을 옮겨 주세요',2)}</details></div></section>
-<section class="card"><h3>우리 팀 세 과목</h3><div id="mates">${matesHTML(S)}</div></section>`;
+${ta('tasktxt','강의계획서에 적힌 시험, 과제 문구',tk&&tk.text?'진단한 강의계획서에서 가져올 수 있어요':'없으면 비워 두세요. 쎄리가 알아서 짐작해요',3)}
+${tk&&tk.text?'<button class="ghost s" data-act="seeri-fill">진단한 강의계획서에서 과제 가져오기</button> ':''}<button class="btn big seeri-go" data-act="seeri-try">AI 쎄리에게 요청하기</button>
+<div id="seeri-out">${o.seeri?seeriOutHTML(o.seeri,o.seeriSec):''}</div></div></section>
+<section class="card step"><span class="sn">3</span><div style="flex:1"><h3>그렇다면, 학생이 직접 해내야 하는 일은 무엇일까요?</h3><p class="sub">AI를 막을지 허용할지가 아니에요. 이 과제에서 학생이 꼭 스스로 해내야 하는데, 지금 평가로는 확인하기 어려운 일을 한 문장으로 적어 주세요</p>
+${ta('behavior','학생이 직접 해내야 하는 일',`예: ${EX[t]}`,2)}<p class="vw" id="vw"></p></div></section>
+<section class="card"><h3>우리 팀 세 과목</h3><div id="mates">${matesHTML(S)}</div></section>`}
   if(S.id==='s4')return `<section class="card"><h3>내 심의</h3><p class="sub">팀 활동이에요. 팀에서 한 분만 심의해도 돼요. 승인을 누르면 다음 동사로 넘어가요</p><div id="rv-need">${rvNeedHTML()}</div><div id="rv-card">${rvCardHTML()}</div></section>
 <section class="card" style="margin-top:16px"><h3>스쿼드 심의 결과</h3><p class="sub">세 교수님의 판단과 이유가 동사별로 정리됩니다. 경매에 올릴 후보 동사를 여기서 골라요</p><div id="rv-sum">${rvSumHTML()}</div></section>`;
   if(S.id==='s5'){const L=verbList(t);
@@ -762,8 +784,8 @@ function ctx(t){const d=DOM[t];return `[워크숍] AX-EL Co-Define 「AX 시대,
 - 주요 수행동사: ${d.verbs.join(', ')}
 - 개방평가 장면: ${d.open} / 보안평가 장면: ${d.sec}
 - 대표 평가 재설계 2선: ${d.tasks.map(x=>x.join(': ')).join(' / ')}
-- 채점 관점: ${d.grade}`}
-function teamData(t){const o={};STAGES.forEach(s=>{const k=s.n+'단계 '+s.title;if(s.own){const m=myOf(t,s.id);if(Object.keys(m).length){const c=JSON.parse(JSON.stringify(m));delete c.done;delete c.pid;delete c.name;o[k+' (내 입력)']=c}}else{const v=cache[did(t,s.id)];if(v){const c=JSON.parse(JSON.stringify(v));delete c.done;o[k]=c}}});return JSON.stringify(o)}
+- 채점 관점: ${d.grade} 이 워크숍의 목표는 AI를 막을지 허용할지 정하는 것이 아니라, 학생이 직접 해내야 하는 일이 무엇인지 규명하는 것임.`}
+function teamData(t){const o={};STAGES.forEach(s=>{const k=s.n+'단계 '+s.title;if(s.own){const m=myOf(t,s.id);if(Object.keys(m).length){const c=JSON.parse(JSON.stringify(m));delete c.done;delete c.pid;delete c.name;delete c.seeri;delete c.seeriSec;delete c.tasktxt;o[k+' (내 입력)']=c}}else{const v=cache[did(t,s.id)];if(v){const c=JSON.parse(JSON.stringify(v));delete c.done;o[k]=c}}});return JSON.stringify(o)}
 const _td=teamData;teamData=t=>{const o=JSON.parse(_td(t));o['우리 팀 세 과목']=memberRows(t).map(r=>({과목:r.o1.course,평가항목:r.o1.item,학생행동:r.o1.behavior,평가방식:r.o7.mode,새평가문구:r.o7.syl,핵심채점기준:r.o7.crit}));return JSON.stringify(o)};
 function openAI(mode){$('#ai').hidden=false;$('#ai-mode').textContent=mode;$('#ai-out').textContent='항로를 계산하는 중…';$('#ai-f').innerHTML=''}
 async function ask(prompt,onText,tier){
@@ -842,6 +864,8 @@ document.addEventListener('click',async e=>{
   else if(a==='print-mine'){const t=st.team,r={o1:myOf(t,'s1'),o2:myOf(t,'s2'),o3:myOf(t,'s3'),o7:myOf(t,'s7')};printDoc('개인 평가 개정안',revisionHTML(t,r))}
   else if(a==='print-all'){const parts=ORDER.flatMap(t=>memberRows(t).filter(r=>(r.o7.syl||'').trim()).map(r=>revisionHTML(t,r)));if(!parts.length){toast('아직 작성된 개정안이 없어요');return}printDoc('개인 평가 개정안 모음',parts.join(''))}
   else if(a==='kit'){printDoc('오프라인 툴킷',toolkitHTML(b.dataset.k))}
+  else if(a==='seeri-try'){if(!sample){toast('AI 연결이 아직 안 됐어요');return}seeriTry()}
+  else if(a==='seeri-fill'){const tk=sylTasks(),o=sd();if(tk){o.tasktxt=tk.text;if(!o.course&&tk.course)o.course=tk.course;save(docId(st.team,'s2'),200);syncFields()}}
   else if(a==='print-ch'){printDoc(`${DOM[st.team].ch}장 초고`,`<section>${md2html(chapterMd(st.team))}</section>`)}
   else if(a==='present'){document.body.insertAdjacentHTML('beforeend',presentHTML())}
   else if(a==='unpresent'){const x=$('#pres');if(x)x.remove()}
