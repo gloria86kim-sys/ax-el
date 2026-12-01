@@ -239,7 +239,7 @@ async function makeComments() {
 [대상]
 ${cand.map(j => `${j.crit}: 평가 장면 "${scene(j).slice(0, 300)}" / 강의계획서에 빠진 점: ${j.reason} / 확인하기 어려운 학생 수행: ${j.missed}`).join('\n')}
 [규칙]
-- 대상마다 1개, 가상의 학생 1인칭으로 짧은 1~2문장. 전체 70자 이내. 친구에게 말하듯 가벼운 구어체(~했지롱, ~했어요, ~죠?, 히히, 야호 같은 말맛 허용). 설명문이나 분석문처럼 쓰지 않음. 평가 문구 속 구체적 허점(분량, 참고문헌 수, 발언 횟수, 형식 충족, 팀 기여, 완성품 외형, AI 사용 내역 체크, 출석 등) 한 가지를 잡음
+- 대상마다 1개, 가상의 학생 1인칭으로 짧은 1~2문장. 전체 70자 이내. 친구에게 말하듯 가벼운 구어체(~했지롱, ~했어요, ~죠?, 히히, 야호 같은 말맛 허용). 설명문이나 분석문처럼 쓰지 않음. 말줄임표(…), 따옴표, 이모지는 쓰지 않음. 평가 문구 속 구체적 허점(분량, 참고문헌 수, 발언 횟수, 형식 충족, 팀 기여, 완성품 외형, AI 사용 내역 체크, 출석 등) 한 가지를 잡음
 - 말투는 능청, 자랑, 순진한 척, 억울한 척, 지나치게 논리적인 척 중에서 대상마다 다르게 고르고, 시작 문구도 서로 다르게 씀
 - 교수의 능력, 인격, 외모를 놀리지 않고, 실제 학생이 그렇게 했다고 단정하지 않음. 가운뎃점과 대시 쓰지 않음
 - 원문과 맞지 않거나 허점이 모호하면 그 대상은 skip을 true로 둠
@@ -394,7 +394,7 @@ function step3() {
   <div class="els">${r.els.map(e => `<div class="el" style="--c:${D.STATUS_COLOR[e.score == null && e.status !== '해당 없음' ? '산정 보류' : e.status]}"><span class="eln">${esc(e.name)}</span><b>${e.score == null ? '산정 보류' : e.score + '점'}</b><span class="st">${e.noCrit ? '기준 미등록' : esc(e.status)}</span><small>판정 ${e.n}건, 확인 필요 ${e.checks}건</small></div>`).join('')}</div>
   ${r.prio.length ? `<div class="prio"><b>우선 보완 2개</b> ${r.prio.map((id, i) => `<span class="pill on">${i + 1}. ${esc(D.ELEMENTS.find(e => e.id === id).name)}</span>`).join('')}</div>` : ''}
   <p class="note">점수 = 판정 가능한 기준에서 얻은 점수 / 최대점 × 100 (충족 2, 부분 충족 1, 미충족 0). 확인 필요, 해당 없음, 기준 미등록은 빼고 계산해요.</p></section>`;
-  if (d.comments.length) h += `<section class="card says"><h2>"AI 시대, 학생들은 이렇게 말해요"</h2>${d.comments.map(c => `<figure><blockquote>${esc(c.comment)}</blockquote><figcaption>원문: "${esc(c.quote)}" | 놓친 수행: ${esc(c.missed)}</figcaption></figure>`).join('')}<p class="note">AI가 상상한 가상의 학생이에요. 실제 학생의 행동이 아니에요.</p></section>`;
+  if (d.comments.length) h += `<section class="card says"><h2>학생들은 이렇게 말해요</h2>${d.comments.map(c => `<figure><img class="sayic" src="seeri.webp" alt=""><div><blockquote>${esc(String(c.comment).replace(/[…]+|\.{3,}/g, '.'))}</blockquote><figcaption>원문: "${esc(c.quote)}" | 놓친 수행: ${esc(c.missed)}</figcaption></div></figure>`).join('')}<p class="note">쎄리가 상상해 본 학생의 목소리예요.</p></section>`;
   D.ELEMENTS.forEach(e => { const js = r.judgments.filter(j => j.el === e.id); if (!js.length) return;
     const es = r.els.find(x => x.id === e.id); const nfix = js.reduce((a, j) => a + j.fixes.length, 0);
     h += `<details class="card eld" ${r.prio.includes(e.id) ? 'open' : ''}><summary><b>${esc(e.name)}</b> <span class="st" style="color:${D.STATUS_COLOR[es.score == null && es.status !== '해당 없음' ? '산정 보류' : es.status]}">${esc(es.status)}${es.score != null ? ' ' + es.score + '점' : ''}</span>${nfix ? ` <span class="pill">수정 제안 ${nfix}개</span>` : ''}</summary><p class="note">연결 양식 항목: ${e.links.map(l => esc(l[1])).join(', ')}${e.noField ? ' (전용 입력란 없음)' : ''}</p>`;
