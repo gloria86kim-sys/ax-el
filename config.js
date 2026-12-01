@@ -5,5 +5,5 @@ window.SAVE_DKU = {
   supabaseAnonKey: 'sb_publishable_hibLNx5kzD-ZKmoaNEkMKA_dRB52KNk',    // anon public key
   aiFunction: 'ai',       // Edge Function 이름
   driveFunction: 'quick-function',  // 드라이브 강의계획서 함수(대시보드 표시 이름은 drive)
-  saveUrl: ''  // 산출물 드라이브 저장용 Apps Script 웹 앱 주소(apps-script/Code.gs)
+  saveUrl: 'https://script.google.com/macros/s/AKfycbyqBpG0_ZW2KrTXQ0KG6lYzJPbZ6BL_LRlEvz3GkQq6TA5IDlkUipBo-u4Z7zTbEs9G/exec'  // 산출물 드라이브 저장용 Apps Script 웹 앱 주소(apps-script/Code.gs)
 };
