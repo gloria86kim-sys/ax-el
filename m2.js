@@ -295,6 +295,7 @@ th,td{border:1px solid #c9ccd3;padding:4px 6px;vertical-align:top;text-align:lef
 tr{break-inside:avoid}.c{text-align:center}.pre{white-space:pre-wrap}.st{font-weight:700}.foot{margin-top:6mm;font-size:8pt;color:#666}`;
 function printDoc(title, body) {
   const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"><style>${PRINT_CSS}</style></head><body>${body}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
+  if (window.__m2NoOpen) return html;
   const w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요'); return html }
   w.document.open(); w.document.write(html); w.document.close(); return html;
 }
@@ -411,7 +412,7 @@ function step3() {
     h += `</details>` });
   const pending = r.judgments.flatMap(j => j.fixes).filter(f => !d.decisions[f.k]).length;
   h += `<section class="card"><h2>내려받기</h2><p class="sub">수정 제안을 모두 반영한 문서예요. 인쇄 창에서 'PDF로 저장'을 골라 주세요.</p>
-  <div class="act">${ver ? `<button class="btn" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : `<button class="btn" data-a="confirm">PDF 만들기</button>`}<button class="ghost" data-a="redo">다른 강의계획서로 다시 하기</button></div>
+  <div class="act">${ver ? `${CFG.saveUrl ? '<button class="btn" data-a="m2save">내 드라이브에 저장</button>' : ''}<button class="btn" data-a="pdfA">진단, 보완표 PDF</button><button class="ghost" data-a="pdfB">${d.extract && d.extract.full ? '수정 강의계획서' : '강의계획서 보완본'} PDF</button>` : `<button class="btn" data-a="confirm">PDF 만들기</button>`}<button class="ghost" data-a="redo">다른 강의계획서로 다시 하기</button></div>
   <div class="donebox">진단을 마쳤어요. 미션 화면으로 돌아가 <b>지금 평가로 확인하기 어려운 학생 행동 1개</b>를 적어 주세요. <a class="btn" href="./#m2">미션으로 돌아가기 →</a></div></section>`;
   if (ver && ver.applied.length) h += `<section class="card"><h2>사례 공유 <small class="note">선택</small></h2><p class="sub">공유는 수정마다 따로 골라요. 이름, 과목명, 연락처를 지운 익명 문구만 전달돼요. 먼저 공개될 문구를 확인해 주세요.</p>
   ${ver.applied.map(a => { const p = sharePayload(a); const sb = d.shared && d.shared[`brief:${ver.v}:${a.k}`], sg = d.shared && d.shared[`guide:${ver.v}:${a.k}`];
@@ -536,6 +537,11 @@ document.addEventListener('click', async e => {
   else if (a === 'autodiag') { await autoDiag() }
   else if (a === 'diag') { d.diagErr = ''; S.busy = '등록된 기준으로 진단하고 있어요(1분 정도)'; render(); try { await loadCriteria(); await diagnose(); S.step = 3 } catch (err) { d.diagErr = String(err.message || err) } S.busy = ''; save(true); render(); scrollTo(0, 0) }
   else if (a === 'dec') { const k = b.dataset.k, m = b.dataset.m; d.decisions[k] = { ...(d.decisions[k] || {}), mode: m }; save(); render() }
+  else if (a === 'm2save') { const v = d.versions[d.versions.length - 1]; if (!v) return; window.__m2NoOpen = true; let A, B; try { A = pdfA(d, v); B = pdfB(d, v) } finally { window.__m2NoOpen = false }
+    const strip = h => String(h || '').replace(/<script[\s\S]*?<\/script>/g, ''); let st = {}; try { st = JSON.parse(localStorage.getItem('eq-st') || '{}') } catch (e) {}
+    const t = st.team || ''; const tf = t && D.TEAMS[t] ? `${t} ${D.TEAMS[t].split(' ').slice(1).join(' ')}` : '영역 미지정'; const who = (st.me || '').trim(); const course = (d.fields.F01 || {}).value || d.fileName || '강의계획서';
+    const items = [{ folder: [tf, '강의계획서 진단'], name: `진단보완표_${course}_${who}`, html: strip(A), pdf: true }, { folder: [tf, '강의계획서 진단'], name: `수정강의계획서_${course}_${who}`, html: strip(B), pdf: true }];
+    toast('드라이브에 저장하고 있어요'); try { const r = await fetch(CFG.saveUrl, { method: 'POST', body: JSON.stringify({ code: wsCode(), items }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); toast(`드라이브에 ${j.files.length * 2}개 파일을 저장했어요`) } catch (err) { toast('드라이브 저장 실패: ' + (err.message || err)) } }
   else if (a === 'dlist') { await driveList() }
   else if (a === 'dpick') { await drivePick(b.dataset.id, b.dataset.f) }
   else if (a === 'redo') { S.diag.result = null; S.diag.extract = null; S.diag.stage = 'start'; S.step = 1; save(true); render(); scrollTo(0, 0) }

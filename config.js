@@ -4,5 +4,6 @@ window.SAVE_DKU = {
   supabaseUrl: 'https://kiwywkrlgyewtzdpkggn.supabase.co',        // 예: https://abcdefgh.supabase.co
   supabaseAnonKey: 'sb_publishable_hibLNx5kzD-ZKmoaNEkMKA_dRB52KNk',    // anon public key
   aiFunction: 'ai',       // Edge Function 이름
-  driveFunction: 'quick-function'  // 드라이브 강의계획서 함수(대시보드 표시 이름은 drive)
+  driveFunction: 'quick-function',  // 드라이브 강의계획서 함수(대시보드 표시 이름은 drive)
+  saveUrl: ''  // 산출물 드라이브 저장용 Apps Script 웹 앱 주소(apps-script/Code.gs)
 };

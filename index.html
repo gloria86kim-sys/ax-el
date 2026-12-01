@@ -584,7 +584,7 @@ ${ta('guide','학생용 과제 지시문','학생에게 그대로 나눠 줄 문
 ${ta('ai','AI 사용 안내','허용하는 것, 허용하지 않는 것, 공개 방법을 나눠 써 주세요',3)}
 <p class="vw" id="vw"></p>${tx('crit','핵심 채점 기준 항목',t5.act||'예: 근거와 해석의 연결')}
 ${rub('','핵심 채점 기준')}
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-act="print-mine">내 개정안 1장 인쇄, PDF 저장</button></div></section>`;
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-act="print-mine">내 개정안 1장 인쇄, PDF 저장</button>${saveBtn('save-mine')}</div></section>`;
   if(S.id==='s8')return `${seeriBtn('공통 원칙과 조건 초안')}<section class="card"><h3>세 과목 나란히 보기</h3><div id="mates">${matesHTML(S)}</div></section>
 <section class="card" style="margin-top:16px"><h3>우리 영역의 기준</h3>${ta('prin','공통 원칙 1개','예: 결과물과 함께, 학생이 근거를 고른 과정을 직접 보여 주는 장면을 반드시 둠',2)}${ta('vary','과목에 따라 달라지는 조건 1개','예: 수강생이 많은 과목은 구술 대신 감독하 짧은 서면 응답으로 바꿈',2)}</section>`;
   if(S.id==='s9')return `${seeriBtn('발표 문장 초안')}<section class="card"><h3>3분 발표 구성</h3>
@@ -594,7 +594,7 @@ ${rub('','핵심 채점 기준')}
 `;
   if(S.id==='s10'){const done=!!o.done;
     return `${seeriBtn('6단계 가이드 초안 전체')}<section class="card fw">${FW.map(([k,no,en,q,ph])=>`<div class="fwb"><p class="fwn"><span>${no}</span> / ${en}</p><h3>${q}</h3>${ta(k,q,ph,7)}</div>`).join('')}</section>
-<section class="card"><h3>${done?'저장 완료! 이제 공유해요':'다 고치셨으면 아래 미션 클리어를 눌러 저장 완료해 주세요'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="zine" data-t="${t}">초안 보기</button><button class="ghost" data-act="pitch" data-t="${t}">피치덱 1장 보기</button></div></section>`}
+<section class="card"><h3>${done?'저장 완료! 이제 공유해요':'다 고치셨으면 아래 미션 클리어를 눌러 저장 완료해 주세요'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="zine" data-t="${t}">초안 보기</button><button class="ghost" data-act="pitch" data-t="${t}">피치덱 1장 보기</button>${saveBtn('save-team',`data-t="${t}"`)}</div></section>`}
   return '';
 }
 function renderStageBody(){const S=STAGES.find(x=>x.id===st.stage);$('#sbody').innerHTML=bodyHTML(S,DOM[st.team]);syncFields();live()}
@@ -713,7 +713,7 @@ ${ringSVG()}</section>
 function facHTML(){
   const it=auctionItems();
   return `<main class="main hq"><section class="glass brief"><div><div class="mno">Headquarters</div><h2>본부 관제실</h2><p class="story">다섯 스쿼드의 미션 진행과 산출물 상태를 실시간으로 확인합니다. 아직 만들지 않은 장의 AI 원고를 한 번에 생성할 수 있습니다.</p>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn aigen" data-act="genall">미생성 장 AI 원고 일괄 생성</button><button class="ghost" data-act="book">가이드북 랩</button><button class="btn" data-act="zine" data-t="all">초안 전체 보기</button>${ORDER.map(t=>`<button class="ghost s" data-act="pitch" data-t="${t}">${t}장 피치덱</button>`).join('')}<button class="ghost" data-act="print-all">개인 개정안 모음 인쇄 (${ORDER.reduce((n,t)=>n+memberRows(t).filter(r=>(r.o7.syl||'').trim()).length,0)}/15)</button><a class="ghost" href="rehearsal.html#op" style="text-decoration:none">진단 운영자</a><a class="ghost" href="rehearsal.html#brief" target="_blank" style="text-decoration:none">평가 중간고사 브리핑</a></div></div>${ringSVG()}</section>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn aigen" data-act="genall">미생성 장 AI 원고 일괄 생성</button><button class="ghost" data-act="book">가이드북 랩</button><button class="btn" data-act="zine" data-t="all">초안 전체 보기</button>${SAVE_URL()?'<button class="btn" data-act="save-all">전체 산출물 드라이브에 저장</button>':''}${ORDER.map(t=>`<button class="ghost s" data-act="pitch" data-t="${t}">${t}장 피치덱</button>`).join('')}<button class="ghost" data-act="print-all">개인 개정안 모음 인쇄 (${ORDER.reduce((n,t)=>n+memberRows(t).filter(r=>(r.o7.syl||'').trim()).length,0)}/15)</button><a class="ghost" href="rehearsal.html#op" style="text-decoration:none">진단 운영자</a><a class="ghost" href="rehearsal.html#brief" target="_blank" style="text-decoration:none">평가 중간고사 브리핑</a></div></div>${ringSVG()}</section>
 <section class="card scroll"><table class="stack"><thead><tr><th>스쿼드</th><th>미션</th><th>XP</th><th>양보 불가 행동</th><th>장 원고</th></tr></thead><tbody>
 ${ORDER.map(t=>{const s=stats(t),s5=cache[did(t,'s5')]||{},dr=(cache[did(t,'draft')]||{}).md;return `<tr><td><b style="color:${DOM[t].color}">${DOM[t].code}</b><br><small class="note">${t}장 ${esc(DOM[t].name)}</small></td><td><span class="dots">${STAGES.map(x=>`<i class="${stageDone(t,x.id)?'on':''}" title="${esc(x.title)}"></i>`).join('')}</span></td><td>${s.xp}</td><td>${esc(s5.verb||'-')}</td><td>${dr?'AI 원고 ✓':'조립본'}</td></tr>`}).join('')}</tbody></table></section>
 <section class="card"><h3>오프라인 툴킷 인쇄</h3><p class="sub">A4로 인쇄됩니다. 팀 재설계 시트는 A3 확대를 권해요</p><div style="display:flex;flex-wrap:wrap;gap:8px">${[['verbs','동사 카드 100장(팀별 20장)'],['auction','코인 경매판과 코인'],['team','팀 재설계 시트 5종'],['mine','개인 재설계 시트'],['compare','세 과목 비교 시트와 발표 메모']].map(([k,l])=>`<button class="ghost" data-act="kit" data-k="${k}">${l}</button>`).join('')}</div></section>
@@ -743,10 +743,23 @@ function celebrate(S){
 }
 
 const PCSS=`@page{size:A4;margin:14mm}body{font-family:'Noto Sans KR',sans-serif;color:#1b1f3b;font-size:10.5pt;line-height:1.6;margin:0}h1{font-size:17pt;margin:0 0 4px}h2{font-size:13pt;margin:16px 0 6px;color:#005eb7;break-after:avoid}.sub{color:#555;font-size:9pt;margin:0 0 10px}table{width:100%;border-collapse:collapse;margin:6px 0 10px}th,td{border:1px solid #9aa;padding:6px 8px;vertical-align:top;text-align:left}th{background:#eef3fa;width:22%}thead{display:table-header-group}.box{border:1px solid #9aa;border-radius:6px;padding:8px 10px;min-height:16mm;white-space:pre-wrap}.blank td,.blank .box{height:22mm}.page{break-after:page}.cards{display:grid;grid-template-columns:1fr 1fr;gap:0}.vc{border:1px dashed #889;padding:8px 10px;height:66mm;box-sizing:border-box;break-inside:avoid;display:flex;flex-direction:column}.vc .k{font-size:8pt;color:#666}.vc .v{font-size:20pt;font-weight:900;margin:2px 0 4px}.vc .e{font-size:8.5pt;margin:0 0 6px}.vc .m{font-size:8pt;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}.vc .m b{display:block;color:#005eb7}.vc .d{font-size:9pt;border-top:1px solid #ccd;padding-top:4px;margin-top:auto}.vc.r{border-color:#e8243a}.vc.r .v{color:#e8243a}.ml2{font-size:7.6pt;display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin-bottom:4px}.ml2 i{font-style:normal;color:#005eb7}.tp{color:#a3471c}.coins{display:grid;grid-template-columns:repeat(5,1fr);gap:8mm;margin-top:8mm}.coin{width:26mm;height:26mm;border:2px solid #f0a000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#c07a00;font-size:11pt}.foot{font-size:8pt;color:#888;margin-top:8px}`;
+function docHTML(title,body){return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><style>${PCSS}</style></head><body>${body}</body></html>`}
 function printDoc(title,body){
   const w=window.open('','_blank');if(!w){toast('팝업이 막혀 있어요. 팝업을 허용해 주세요');return}
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><style>${PCSS}</style></head><body>${body}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close();
+  w.document.write(docHTML(title,body).replace('</body>','<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body>'));w.document.close();
 }
+const SAVE_URL=()=>((window.SAVE_DKU||{}).saveUrl||'');
+const tFolder=t=>`${DOM[t].ch} ${DOM[t].name}`;
+async function saveDrive(items,label){
+  if(!SAVE_URL()){toast('드라이브 저장 주소가 아직 연결되지 않았어요');return}
+  toast(`${label||'산출물'}을 드라이브에 저장하고 있어요`);
+  try{const r=await fetch(SAVE_URL(),{method:'POST',body:JSON.stringify({code:wsCode(),items})});const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'저장 실패');toast(`드라이브에 ${j.files.length}건 저장했어요`);return j}
+  catch(e){toast('드라이브 저장 실패: '+((e&&e.message)||e))}
+}
+const saveBtn=(act,extra='')=>SAVE_URL()?`<button class="ghost" data-act="${act}" ${extra}>내 드라이브에 저장</button>`:'';
+function revItem(t,r){return {folder:[tFolder(t),'개인 평가 개정안'],name:`개정안_${r.o1.course||'과목'}_${r.o1.name||''}`,html:docHTML('개인 평가 개정안',revisionHTML(t,r)),pdf:true}}
+function teamItems(t){return [{folder:[tFolder(t)],name:`${DOM[t].ch}장_초안_웹진`,html:zineDoc([t]),pdf:true},{folder:[tFolder(t)],name:`${DOM[t].ch}장_피치덱`,html:pitchDoc(t),pdf:true}]}
 const box=v=>`<div class="box">${esc(v||'')}</div>`;
 function revisionHTML(t,r){
   const a=r.o1,b=r.o7,d=DOM[t];
@@ -819,7 +832,7 @@ function pitchDoc(t){const P=teamPack(t),d=P.d,g=P.gd,b=ABS();
 <div class="g">${cell3('01','GOAL',g.g1)}${cell3('02','EVIDENCE',g.g2)}${cell3('03','TASK',P.t1.name?P.t1.name+'. '+first(g.g3,60):g.g3)}${cell3('04','CRITERIA',P.t1.r3?'우수: '+P.t1.r3:g.g4)}${cell3('05','PRACTICE',g.g5)}${cell3('06','AGREEMENT',g.g6)}</div>
 <div class="ag"><b>세 과목에 적용해 보니</b> ${esc(P.s9.result||P.s8.prin||'')}</div></div></div></body></html>`}
 function showDoc(html,name){const id='docv';const old=$('#'+id);if(old)old.remove();
-  document.body.insertAdjacentHTML('beforeend',`<div id="${id}" class="docv"><div class="docv-bar"><b>${esc(name)}</b><span><button class="ghost s" data-act="docv-dl">HTML 내려받기</button><button class="ghost s" data-act="docv-print">인쇄, PDF</button><button class="ghost s" data-act="docv-full">전체 화면</button><button class="btn s" data-act="docv-x">닫기</button></span></div><iframe title="${esc(name)}"></iframe></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="${id}" class="docv"><div class="docv-bar"><b>${esc(name)}</b><span>${SAVE_URL()?'<button class="ghost s" data-act="docv-save">드라이브에 저장</button>':''}<button class="ghost s" data-act="docv-dl">HTML 내려받기</button><button class="ghost s" data-act="docv-print">인쇄, PDF</button><button class="ghost s" data-act="docv-full">전체 화면</button><button class="btn s" data-act="docv-x">닫기</button></span></div><iframe title="${esc(name)}"></iframe></div>`);
   const f=$('#'+id+' iframe');f.srcdoc=html;window.__docv={html,name}}
 /* ---------- AI ---------- */
 let aiCtl=null,lastDraft=null,genRunning=false;
@@ -910,14 +923,19 @@ document.addEventListener('click',async e=>{
   else if(a==='fxclose'){const fx=$('#fx');fx.classList.remove('on');const n=fx.dataset.next;if(n==='book'){if(IS_OP()){st.view='book';st.bookSel=st.team}}else{st.stage=n;keepSt()}render();scrollTo(0,0)}
   else if(a==='quiz'){const o=sd();o.ans=o.ans||{};o.ans['q'+b.dataset.q]=b.dataset.v;save(docId(st.team,'s3'),300);renderStageBody()}
   else if(a==='pick-task'){const o=sd();o.task=b.dataset.v;save(did(st.team,'s5'),200);syncFields();live()}
-  else if(a==='print-mine'){const t=st.team,r={o1:myOf(t,'s1'),o2:myOf(t,'s2'),o3:myOf(t,'s3'),o7:myOf(t,'s7')};printDoc('개인 평가 개정안',revisionHTML(t,r))}
+  else if(a==='print-mine'){const t=st.team,r={o1:{...myOf(t,'s2'),name:myOf(t,'s2').name||nm()},o2:myOf(t,'s2'),o3:{},o7:myOf(t,'s7')};printDoc('개인 평가 개정안',revisionHTML(t,r))}
   else if(a==='print-all'){const parts=ORDER.flatMap(t=>memberRows(t).filter(r=>(r.o7.syl||'').trim()).map(r=>revisionHTML(t,r)));if(!parts.length){toast('아직 작성된 개정안이 없어요');return}printDoc('개인 평가 개정안 모음',parts.join(''))}
   else if(a==='kit'){printDoc('오프라인 툴킷',toolkitHTML(b.dataset.k))}
   else if(a==='seeri-try'){if(!sample){toast('AI 연결이 아직 안 됐어요');return}seeriTry()}
   else if(a==='seeri-fill'){const tk=sylTasks(),o=sd();if(tk){o.tasktxt=tk.text;if(!o.course&&tk.course)o.course=tk.course;save(docId(st.team,'s2'),200);syncFields()}}
   else if(a==='print-ch'){printDoc(`${DOM[st.team].ch}장 초고`,`<section>${md2html(chapterMd(st.team))}</section>`)}
-  else if(a==='zine'){const t=b.dataset.t;showDoc(zineDoc(t==='all'?ORDER:[t]),t==='all'?'AX-EL 초안 전체':`${DOM[t].ch}장 초안`)}
-  else if(a==='pitch'){const t=b.dataset.t;showDoc(pitchDoc(t),`${DOM[t].ch}장 피치덱`)}
+  else if(a==='zine'){const t=b.dataset.t;window.__docvT=t;showDoc(zineDoc(t==='all'?ORDER:[t]),t==='all'?'AX-EL 초안 전체':`${DOM[t].ch}장 초안`)}
+  else if(a==='pitch'){const t=b.dataset.t;window.__docvT=t;showDoc(pitchDoc(t),`${DOM[t].ch}장 피치덱`)}
+  else if(a==='docv-save'){const {html,name}=window.__docv;const t=window.__docvT;saveDrive([{folder:[t&&t!=='all'?tFolder(t):'전체'],name,html,pdf:true}],name)}
+  else if(a==='save-mine'){const t=st.team,r={o1:myOf(t,'s2'),o2:myOf(t,'s2'),o3:{},o7:myOf(t,'s7')};r.o1={...r.o1,name:r.o1.name||nm()};saveDrive([revItem(t,r)],'내 개정안')}
+  else if(a==='save-team'){saveDrive(teamItems(b.dataset.t),`${DOM[b.dataset.t].ch}장 초안과 피치덱`)}
+  else if(a==='save-all'){const items=[{folder:['전체'],name:'AX-EL_초안_전체_웹진',html:zineDoc(ORDER),pdf:true},...ORDER.flatMap(t=>[...teamItems(t),...memberRows(t).filter(r=>(r.o7.syl||'').trim()).map(r=>revItem(t,r))])];
+    for(let i=0;i<items.length;i+=8)await saveDrive(items.slice(i,i+8),`전체 산출물 ${Math.min(i+8,items.length)}/${items.length}`)}
   else if(a==='docv-x'){const x=$('#docv');if(x)x.remove()}
   else if(a==='docv-print'){const f=$('#docv iframe');f.contentWindow.focus();f.contentWindow.print()}
   else if(a==='docv-full'){const f=$('#docv iframe');(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}
