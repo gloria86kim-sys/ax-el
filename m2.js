@@ -501,7 +501,7 @@ async function loadPdfFile(f) { const d = S.diag; d.readErr = ''; d.extractErr =
     } catch (err) { if (!d.lines.length) { d.readErr = 'PDF를 열 수 없어요(' + (err.message || err) + ').'; d._paste = true } else d.extractErr = String(err.message || err) }
     S.busy = ''; save(); render(); }
 function myName() { try { return (JSON.parse(localStorage.getItem('eq-st') || '{}').me || '').trim() } catch (e) { return '' } }
-async function driveFetch(q) { return fetch(`${CFG.supabaseUrl}/functions/v1/drive?${q}`, { headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + CFG.supabaseAnonKey, 'x-ws-code': wsCode() } }) }
+async function driveFetch(q) { return fetch(`${CFG.supabaseUrl}/functions/v1/${CFG.driveFunction || 'drive'}?${q}`, { headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + CFG.supabaseAnonKey, 'x-ws-code': wsCode() } }) }
 async function driveList() { const nm = (document.getElementById('dname') || {}).value || myName(); S.drive = { busy: true, name: nm }; render();
   try { const r = await driveFetch('name=' + encodeURIComponent(nm)); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); S.drive = { files: j.files, name: nm } } catch (e) { S.drive = { err: String(e.message || e), name: nm } } render() }
 async function drivePick(id, file) { S.busy = '드라이브에서 강의계획서를 가져오고 있어요'; render();
