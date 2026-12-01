@@ -32,8 +32,8 @@ async function list(folder: string) {
   return out;
 }
 
-async function build() {
-  if (INDEX && Date.now() - BUILT < 6 * 3600 * 1000) return INDEX;
+async function build(force = false) {
+  if (INDEX && !force && Date.now() - BUILT < 10 * 60 * 1000) return INDEX;
   const files: F[] = [];
   let queue: { id: string; path: string[] }[] = [{ id: ROOT, path: [] }];
   while (queue.length) {
@@ -57,14 +57,19 @@ Deno.serve(async (req) => {
   if (!KEY) return json({ error: "GOOGLE_API_KEY가 설정되지 않았어요" }, 500);
   try {
     const u = new URL(req.url);
-    const idx = await build();
+    const idx = await build(u.searchParams.get("refresh") === "1");
     const name = (u.searchParams.get("name") ?? "").replace(/\s+/g, "");
     const id = u.searchParams.get("id") ?? "";
     if (name) {
       if (name.length < 2) return json({ files: [] });
-      const hit = idx.filter((f) => f.name.replace(/\s+/g, "").includes(`_${name}_`)).map((f) => {
-        const p = f.name.replace(/\.pdf$/i, "").split("_");
-        return { id: f.id, course: p[2] ?? f.name, section: p[1] ?? "", sem: (f.path.find((x) => /학기/.test(x)) ?? "").replace(/^.*?(\d{4}-\d학기).*$/, "$1"), file: f.name };
+      const hit = idx.filter((f) => f.name.replace(/\.pdf$/i, "").split("_").map((x) => x.replace(/\s+/g, "")).includes(name)).map((f) => {
+        const p = f.name.replace(/\.pdf$/i, "").split("_").map((x) => x.trim());
+        const semTok = p.find((x) => /^\d{4}-\d/.test(x)) ?? "";
+        const secTok = p.find((x) => /분반$/.test(x)) ?? "";
+        const rest = p.filter((x) => x.replace(/\s+/g, "") !== name && x !== semTok && x !== secTok && !/^\d+$/.test(x) && !/^(국문|영문)$/.test(x));
+        const course = rest.sort((x, y) => y.length - x.length)[0] ?? f.name;
+        const sem = semTok ? semTok.replace(/^(\d{4}-\d).*$/, "$1학기") : (f.path.find((x) => /학기/.test(x)) ?? "").replace(/^.*?(\d{4}-\d학기).*$/, "$1");
+        return { id: f.id, course, section: secTok, sem, file: f.name };
       });
       return json({ files: hit });
     }
