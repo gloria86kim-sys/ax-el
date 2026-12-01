@@ -411,7 +411,7 @@ function sideHTML(){
 const xpInner=s=>`<div class="xp-l"><span><b>${esc(s.rank)}</b></span><span>${s.xp} XP</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
 function pathInner(){
   return STAGES.map(x=>{const o=cache[docId(st.team,x.id)]||{};
-  return `<button class="${o.done?'done':''} ${x.info?'info':''} ${st.stage===x.id&&st.view==='stage'?'cur':''}" data-act="go" data-s="${x.id}"><span class="n">${o.done?'✓':x.time[0]}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>${x.id===LUNCH_AFTER?'<div class="lunch">12:00 점심</div>':''}`}).join('');
+  return `<button class="${o.done?'done':''} ${x.info?'info':''} ${st.stage===x.id&&st.view==='stage'?'cur':''}" data-act="go" data-s="${x.id}"><span class="n">${o.done?'✓':String(x.n).padStart(2,'0')}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>${x.id===LUNCH_AFTER?'<div class="lunch">12:00 점심</div>':''}`}).join('');
 }
 function recoverHTML(){return `<div class="league" id="recover">${recoverInner()}</div>`}
 const recoverInner=()=>{const sc=ORDER.map(t=>({t,s:stats(t)}));const top=Math.max(...sc.map(x=>x.s.xp));
