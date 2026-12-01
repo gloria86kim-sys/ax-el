@@ -364,8 +364,13 @@ function renderProf() {
 function badge(st) { const m = { found: ['추출됨', 'ok'], empty: ['원본 확인, 값 없음', 'mu'], missing: ['추출 안 됨', 'warn'], unverified: ['원문 대조 필요', 'warn'] }[st] || ['', '']; return `<span class="bd ${m[1]}">${m[0]}</span>` }
 function step1() {
   const d = S.diag;
-  let h = `<section class="card"><h2>1단계 강의계획서 불러오기</h2><p class="sub">PDF 1개를 올리거나 내용을 붙여 넣어 주세요. 읽어 낸 내용을 단국대 양식 순서대로 보여 드려요.</p>
-  <div class="up"><label class="btn">PDF 올리기<input type="file" id="pdf" accept="application/pdf" hidden></label><button class="ghost" data-a="pastebox">텍스트 붙여넣기</button></div>
+  const dv = S.drive || {};
+  let h = `<section class="card"><h2>내 강의계획서 불러오기</h2><p class="sub">교수님 성함으로 2026학년도 강의계획서를 찾아 드려요. 진단할 과목 하나를 누르세요.</p>
+  <div class="up"><input id="dname" value="${esc(dv.name || myName())}" placeholder="성함" style="max-width:160px"><button class="btn" data-a="dlist" ${dv.busy ? 'disabled' : ''}>${dv.busy ? '찾는 중이에요(처음엔 1분 정도)' : '내 강의계획서 찾기'}</button></div>
+  ${dv.err ? `<div class="warnbox">찾지 못했어요. ${esc(dv.err)}</div>` : ''}
+  ${dv.files ? (dv.files.length ? `<div class="dlist">${dv.files.map(f => `<button class="ghost" data-a="dpick" data-id="${esc(f.id)}" data-f="${esc(f.file)}"><b>${esc(f.course)}</b><small>${esc(f.sem)} ${esc(f.section)}</small></button>`).join('')}</div>` : '<p class="note">이 성함으로 된 강의계획서가 없어요. 성함을 확인하시거나 아래에서 직접 올려 주세요.</p>') : ''}
+  <p class="note" style="margin-top:14px">목록에 없으면 직접 올려 주세요</p>
+  <div class="up"><label class="ghost">PDF 올리기<input type="file" id="pdf" accept="application/pdf" hidden></label><button class="ghost" data-a="pastebox">텍스트 붙여넣기</button></div>
   <div id="pastewrap" ${d._paste ? '' : 'hidden'}><textarea id="paste" rows="8" placeholder="강의계획서 내용을 붙여 넣어 주세요"></textarea><button class="btn" data-a="pastego">붙여넣은 내용 읽기</button></div>
   ${d.readErr ? `<div class="warnbox"><b>PDF를 읽지 못했어요.</b> ${esc(d.readErr)}<br><button class="ghost s" data-a="pastebox">텍스트 붙여넣기로 진행하기</button></div>` : ''}
   ${d.extractErr ? `<div class="warnbox"><b>내용을 정리하지 못했어요.</b> ${esc(d.extractErr)} 읽어 온 원문은 남아 있어요. <button class="ghost s" data-a="reextract">다시 시도</button></div>` : ''}</section>`;
@@ -485,9 +490,7 @@ async function renderBrief() {
 }
 
 /* ---------- 이벤트 ---------- */
-document.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id === 'pdf' && t.files[0]) { const f = t.files[0]; const d = S.diag; d.readErr = ''; d.extractErr = ''; S.busy = 'PDF를 읽고 있어요'; render();
+async function loadPdfFile(f) { const d = S.diag; d.readErr = ''; d.extractErr = ''; S.busy = 'PDF를 읽고 있어요'; render();
     try { const r = await readPdf(f); d.fileName = f.name; d.pages = r.pages; d.lines = r.lines; const chars = r.lines.reduce((a, l) => a + l.t.length, 0);
       if (chars < 200) { d.readErr = '글자를 읽을 수 없는 스캔 PDF로 보여요. 내용을 붙여 넣어 주세요.'; d._paste = true; S.busy = ''; save(); return render() }
       S.busy = '읽은 내용을 단국대 양식 칸에 맞추고 있어요(30초 정도)'; render();
@@ -495,6 +498,17 @@ document.addEventListener('change', async e => {
       if (d.extract.unverified.length) toast('원문과 대조되지 않은 칸이 있어요. 주황 표시를 확인해 주세요');
     } catch (err) { if (!d.lines.length) { d.readErr = 'PDF를 열 수 없어요(' + (err.message || err) + ').'; d._paste = true } else d.extractErr = String(err.message || err) }
     S.busy = ''; save(); render(); }
+function myName() { try { return (JSON.parse(localStorage.getItem('eq-st') || '{}').me || '').trim() } catch (e) { return '' } }
+async function driveFetch(q) { return fetch(`${CFG.supabaseUrl}/functions/v1/drive?${q}`, { headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + CFG.supabaseAnonKey, 'x-ws-code': wsCode() } }) }
+async function driveList() { const nm = (document.getElementById('dname') || {}).value || myName(); S.drive = { busy: true, name: nm }; render();
+  try { const r = await driveFetch('name=' + encodeURIComponent(nm)); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); S.drive = { files: j.files, name: nm } } catch (e) { S.drive = { err: String(e.message || e), name: nm } } render() }
+async function drivePick(id, file) { S.busy = '드라이브에서 강의계획서를 가져오고 있어요'; render();
+  try { const r = await driveFetch('id=' + encodeURIComponent(id)); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); const b = await r.blob(); await loadPdfFile(new File([b], file, { type: 'application/pdf' })) }
+  catch (e) { S.busy = ''; S.diag.readErr = '드라이브에서 가져오지 못했어요(' + (e.message || e) + '). PDF를 직접 올려 주세요.'; render() } }
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'pdf' && t.files[0]) { loadPdfFile(t.files[0]); }
+
   if (t.id === 'pteam' || t.id === 'pname') { S.diag[t.id === 'pteam' ? 'team' : 'name'] = t.value; save() }
   if (t.dataset.repl) { const dc = S.diag.decisions[t.dataset.repl] || {}; dc.replace = t.checked; S.diag.decisions[t.dataset.repl] = dc; save() }
   if (t.dataset.bsel) { /* 브리핑 사례 선택은 고정 시 반영 */ }
@@ -520,6 +534,8 @@ document.addEventListener('click', async e => {
   else if (a === 'autodiag') { await autoDiag() }
   else if (a === 'diag') { d.diagErr = ''; S.busy = '등록된 기준으로 진단하고 있어요(1분 정도)'; render(); try { await loadCriteria(); await diagnose(); S.step = 3 } catch (err) { d.diagErr = String(err.message || err) } S.busy = ''; save(true); render(); scrollTo(0, 0) }
   else if (a === 'dec') { const k = b.dataset.k, m = b.dataset.m; d.decisions[k] = { ...(d.decisions[k] || {}), mode: m }; save(); render() }
+  else if (a === 'dlist') { await driveList() }
+  else if (a === 'dpick') { await drivePick(b.dataset.id, b.dataset.f) }
   else if (a === 'redo') { S.diag.result = null; S.diag.extract = null; S.diag.stage = 'start'; S.step = 1; save(true); render(); scrollTo(0, 0) }
   else if (a === 'confirm') { if (!S.diag.result) return; d.result.judgments.flatMap(j => j.fixes).forEach(f => { if (!d.decisions[f.k]) d.decisions[f.k] = { mode: 'apply' } }); const v = confirmVersion(); toast(`v${v.v}로 확정했어요`); render() }
   else if (a === 'pdfA' || a === 'pdfB') { const v = d.versions[d.versions.length - 1]; if (!v) return; await loadCriteria(); (a === 'pdfA' ? pdfA : pdfB)(d, v) }
