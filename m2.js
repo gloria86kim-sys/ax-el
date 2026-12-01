@@ -287,7 +287,7 @@ async function share(kind, a, v) {
 }
 
 /* ---------- PDF (인쇄용 HTML) ---------- */
-const PRINT_CSS = `@page{size:letter portrait;margin:13mm 11mm 14mm}*{box-sizing:border-box}body{margin:0;font:9.5pt/1.55 'Noto Sans KR',sans-serif;color:#222}
+const PRINT_CSS = `.chg{color:#1d4ed8;font-weight:700}@page{size:letter portrait;margin:13mm 11mm 14mm}*{box-sizing:border-box}body{margin:0;font:9.5pt/1.55 'Noto Sans KR',sans-serif;color:#222}
 h1{font-size:15pt;margin:0 0 4mm;padding-left:3mm;border-left:4px solid #3b5aa8}h2{font-size:10.5pt;margin:6mm 0 2mm;padding-left:2.5mm;border-left:3px solid #3b5aa8;break-after:avoid;page-break-after:avoid}h2+table tr:first-child,h2+table thead{break-before:avoid}
 .badge{display:inline-block;border:1px solid #c0392b;color:#c0392b;border-radius:3px;padding:0 6px;font-size:8.5pt;font-weight:700;margin-left:6px;vertical-align:middle}
 .meta{font-size:8.5pt;color:#555;margin:-2mm 0 3mm}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:2mm}thead{display:table-header-group}
@@ -311,24 +311,26 @@ function pdfA(d, v) {
   return printDoc('진단 보완표', body);
 }
 function pdfB(d, v) {
-  const val = id => cellVal(id, d, v), F = id => nl(val(id));
+  const val = id => cellVal(id, d, v);
+  const H = id => { const o = String(cellVal(id, d) || ''), n = String(cellVal(id, d, v) || ''); if (n === o) return esc(n); if (o && n.startsWith(o)) return esc(o) + '<span class="chg">' + esc(n.slice(o.length)) + '</span>'; return '<span class="chg">' + esc(n) + '</span>' };
+  const F = H;
   const full = d.extract && d.extract.full, title = full ? '단국대학교 강의계획서 수정안' : '강의계획서 보완본';
-  const grid = (pairs) => { let h = ''; for (let i = 0; i < pairs.length; i += 2) { const a = pairs[i], b = pairs[i + 1]; h += `<tr><td class="lb" style="width:18%">${esc(FIELDS[a].name)}</td><td style="width:32%">${F(a)}</td>${b ? `<td class="lb" style="width:18%">${esc(FIELDS[b].name)}</td><td style="width:32%">${F(b)}</td>` : '<td colspan="2"></td>'}</tr>` } return h };
-  const tbl = (t, rows, w) => `<table><thead><tr>${COLS[t].cols.map(([c, n], i) => `<th class="c"${w ? ` style="width:${w[i]}%"` : ''}>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr>${COLS[t].cols.map(([c]) => `<td class="pre${['times', 'no', 'ratio', 'pct', 'type'].includes(c) ? ' c' : ''}">${esc(cellVal(`${t}.r${i}.${c}`, d, v))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const grid = (pairs) => { let h = ''; for (let i = 0; i < pairs.length; i += 2) { const a = pairs[i], b = pairs[i + 1]; h += `<tr><td class="lb" style="width:18%">${esc(FIELDS[a].name)}</td><td class="pre" style="width:32%">${F(a)}</td>${b ? `<td class="lb" style="width:18%">${esc(FIELDS[b].name)}</td><td class="pre" style="width:32%">${F(b)}</td>` : '<td colspan="2"></td>'}</tr>` } return h };
+  const tbl = (t, rows, w) => `<table><thead><tr>${COLS[t].cols.map(([c, n], i) => `<th class="c"${w ? ` style="width:${w[i]}%"` : ''}>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr>${COLS[t].cols.map(([c]) => `<td class="pre${['times', 'no', 'ratio', 'pct', 'type'].includes(c) ? ' c' : ''}">${H(`${t}.r${i}.${c}`)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const sec = id => D.FORM.sections.find(s => s.id === id).title;
-  let body = `<h1>${title} <span class="badge">워크숍 수정안</span></h1><p class="meta">원본: ${esc(d.header || '강의계획서')} | 확정 버전 v${v.v} (${new Date(v.at).toLocaleDateString('ko-KR')}) | 교무시스템에 반영된 공식 강의계획서가 아니에요</p>`;
+  let body = `<h1>${title} <span class="badge">워크숍 수정안</span></h1><p class="meta">원본: ${esc(d.header || '강의계획서')} | 확정 버전 v${v.v} (${new Date(v.at).toLocaleDateString('ko-KR')}) | 교무시스템에 반영된 공식 강의계획서가 아니에요</p><p class="meta"><span class="chg">파란 글씨</span>는 워크숍에서 수정하거나 추가한 부분이에요</p>`;
   if (!full) body += `<p class="meta"><b>포함 범위</b>: ${esc((d.extract && d.extract.scope || []).join(', ') || '확인된 항목')}. ${d.source === 'paste' ? '붙여넣기로 작업한 내용이에요.' : '일부 항목만 추출된 문서예요.'} 아래에 없는 항목은 원본 강의계획서를 따릅니다.</p>`;
   const has = id => (d.fields[id] || {}).status === 'found' || (v.final && id in v.final);
   if (full || ['F01', 'F02', 'F03'].some(has)) body += `<h2>${esc(sec('S1'))}</h2><table><tbody>${grid(['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13'])}</tbody></table>`;
   if (full || has('F14')) body += `<h2>${esc(sec('S2'))}</h2><table><tbody>${grid(['F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21'])}</tbody></table>`;
-  if (full || ['F22', 'F24', 'F25'].some(has)) body += `<h2>${esc(sec('S3'))}</h2><table><tbody>${['F22', 'F23', 'F24', 'F25'].filter(id => full || has(id)).map(id => `<tr><td class="lb" style="width:18%">${esc(FIELDS[id].name)}</td><td class="pre">${esc(val(id))}</td></tr>`).join('')}</tbody></table>`;
+  if (full || ['F22', 'F24', 'F25'].some(has)) body += `<h2>${esc(sec('S3'))}</h2><table><tbody>${['F22', 'F23', 'F24', 'F25'].filter(id => full || has(id)).map(id => `<tr><td class="lb" style="width:18%">${esc(FIELDS[id].name)}</td><td class="pre">${H(id)}</td></tr>`).join('')}</tbody></table>`;
   if (d.tables.T1.length) body += `<h2>${esc(sec('S4'))}</h2>` + tbl('T1', d.tables.T1, [8, 24, 24, 22, 22]);
   if (d.tables.T2.length) { const sum = d.tables.T2.reduce((a, r) => a + (parseFloat(r.ratio) || 0), 0); body += `<h2>${esc(sec('S5'))}</h2>` + tbl('T2', d.tables.T2, [10, 22, 12, 56]).replace('</tbody>', `<tr><td></td><td class="c lb">전체</td><td class="c lb">${sum}%</td><td></td></tr></tbody>`) }
   if (d.tables.T3.length) body += `<h2>${esc(sec('S6'))}</h2>` + tbl('T3', d.tables.T3, [11, 14, 14, 16, 27, 9, 9]);
   if (d.tables.T4.length) body += `<h2>${esc(sec('S7'))}</h2>` + tbl('T4', d.tables.T4, [12, 44, 22, 22]);
-  if (full || has('F26')) body += `<h2>${esc(sec('S8'))}</h2><table><tbody><tr><td class="pre">${esc(val('F26'))}</td></tr></tbody></table>`;
-  if (full || has('F27')) body += `<h2>${esc(sec('S9'))}</h2><table><tbody><tr><td class="pre">${esc(val('F27'))}</td></tr></tbody></table>`;
-  if (v.suppl && v.suppl.length) body += `<h2>과제, 평가 보완 안내 (워크숍에서 추가, 원본 양식에 없는 항목)</h2><table><tbody>${v.suppl.map(t => `<tr><td class="pre">${esc(t)}</td></tr>`).join('')}</tbody></table>`;
+  if (full || has('F26')) body += `<h2>${esc(sec('S8'))}</h2><table><tbody><tr><td class="pre">${H('F26')}</td></tr></tbody></table>`;
+  if (full || has('F27')) body += `<h2>${esc(sec('S9'))}</h2><table><tbody><tr><td class="pre">${H('F27')}</td></tr></tbody></table>`;
+  if (v.suppl && v.suppl.length) body += `<h2>과제, 평가 보완 안내 (워크숍에서 추가, 원본 양식에 없는 항목)</h2><table><tbody>${v.suppl.map(t => `<tr><td class="pre"><span class="chg">${esc(t)}</span></td></tr>`).join('')}</tbody></table>`;
   return printDoc(title, body);
 }
 
