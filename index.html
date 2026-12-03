@@ -446,7 +446,7 @@ ${S.off?`<section class="card off-card"><h3>미션 카드</h3><ol>${S.offList.ma
 function ignInner(S){
   const o=sd(),miss=missing(S);
   const prev=S.n>1?`<button class="ghost" data-act="go" data-s="${STAGES[S.n-2].id}">← 이전 미션</button>`:'';
-  if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<LAST?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:(IS_OP()?'<button class="btn" data-act="book">가이드북 랩으로 →</button>':'<p><b>모든 미션을 마쳤어요. 수고 많으셨습니다!</b></p>')}`;
+  if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<LAST?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:'<p><b>모든 미션을 마쳤어요. 수고 많으셨습니다!</b></p><button class="btn big" data-act="closing">클로징 화면 열기 →</button>'+(IS_OP()?' <button class="ghost" data-act="book">가이드북 랩으로 →</button>':'')}`;
   const skip=S.id==='s4'&&S.n<LAST?`<button class="ghost" data-act="go" data-s="${STAGES[S.n].id}">다음 미션으로 건너뛰기 →</button>`:'';
   return `${prev}${skip}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>${S.info?'미션 클리어':'저장하고 다음 단계 →'}</button>`;
 }
@@ -913,7 +913,10 @@ async function draft(){
     const r=await ask(p,t=>{$('#ai-out').textContent='초안을 쓰는 중…\n\n'+t.slice(-400)});
     const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw new Error('parse');
     const norm=v=>Array.isArray(v)?v.map(x=>typeof x==='string'?(/^[-*]/.test(x.trim())?x.trim():'- '+x.trim()):JSON.stringify(x)).join('\n'):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,norm(x)])):(v==null?'':String(v)));
-    const obj=flat(norm(JSON.parse(m[0])));lastDraft={};S.draft.forEach(k=>{if(obj[k]&&obj[k].trim())lastDraft[k]=obj[k].trim()});
+    const obj=flat(norm(JSON.parse(m[0])));lastDraft={};const clean=x=>String(x).replace(/\(.*$/,'').replace(/[\s"'`]/g,'').toLowerCase();const ent=Object.entries(obj).map(([x,v])=>[clean(x),v]);
+    S.draft.forEach(k=>{const kc=clean(k),tail=kc.split('.').pop(),lb=clean(labelOf(k));let v=obj[k];
+      if(!v||!String(v).trim()){const hit=ent.find(([x])=>x===kc)||ent.find(([x])=>x.endsWith('.'+tail)||x===tail)||ent.find(([x])=>lb&&(x===lb||x.includes(lb)));if(hit)v=hit[1]}
+      if(v&&String(v).trim())lastDraft[k]=String(v).trim()});
     const o=sd(),out=$('#ai-out');out.textContent='';const box=document.createElement('div');box.className='dp';
     Object.entries(lastDraft).forEach(([k,v])=>{const dv=document.createElement('div'),sm=document.createElement('small');sm.textContent=labelOf(k)+(String(getp(o,k)||'').trim()?' | 이미 입력됨(유지)':'');dv.append(sm,document.createTextNode(v));box.append(dv)});
     out.append(box);
@@ -922,10 +925,10 @@ async function draft(){
   }catch(e){if(!(e&&e.name==='AbortError'))$('#ai-out').textContent='초안을 만들지 못했어요.\n\n원인: '+((e&&e.message)||e);$('#ai-f').innerHTML='<button class="ghost s" data-act="draft">다시 생성</button>'}
 }
 function applyDraft(){
-  if(!lastDraft)return;const o=sd();let n=0;
+  if(!lastDraft)return;const o=sd(),S0=STAGES.find(x=>x.id===st.stage);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();let n=0;
   Object.entries(lastDraft).forEach(([k,v])=>{if(String(getp(o,k)||'').trim())return;const el=$(`[data-k="${k}"]`);
-    if(el&&el.tagName==='SELECT'&&![...el.options].some(op=>op.value===v))return;setp(o,k,v);n++});
-  save(docId(st.team,st.stage),200);syncFields();live();toast(`빈 칸 ${n}개를 채움: 팀 의도에 맞게 고쳐 씀`);
+    if(el&&el.tagName==='SELECT'){const op=[...el.options].find(op=>op.value&&(op.value===v||v.includes(op.value.split('(')[0])||op.value.includes(v)));if(!op)return;v=op.value}setp(o,k,v);n++});
+  save(docId(st.team,st.stage),200);syncFields();live();const left=S0.draft.filter(k=>!String(getp(o,k)||'').trim());toast(left.length?`빈 칸 ${n}개를 채웠어요. 아직 빈 칸: ${left.map(labelOf).join(', ')} (다시 생성을 눌러 보세요)`:`빈 칸 ${n}개를 채웠어요. 팀 의도에 맞게 고쳐 써 주세요`);
 }
 async function genChapter(t,quiet){
   if(!sample)return;genRunning=true;
@@ -965,7 +968,7 @@ document.addEventListener('click',async e=>{
   else if(a==='begin'){keepSt();const first=STAGES.find(x=>!(cache[docId(st.team,x.id)]||{}).done);st.stage=first?first.id:STAGES[LAST-1].id;st.view='stage';render();scrollTo(0,0)}
   else if(a==='stage'){st.view=st.team?'stage':'pick';render()}
   else if(a==='go'){st.stage=b.dataset.s;st.view='stage';keepSt();render();scrollTo(0,0)}
-  else if(a==='ignite'){const S=STAGES.find(x=>x.id===st.stage);if(missing(S).length)return;const o=sd();o.done=true;o.at=new Date().toISOString();save(docId(st.team,S.id),50);if(!S.info)stageSave(S);live();celebrate(S)}
+  else if(a==='ignite'){const S=STAGES.find(x=>x.id===st.stage);if(missing(S).length)return;const o=sd();o.done=true;o.at=new Date().toISOString();save(docId(st.team,S.id),50);try{if(!S.info)stageSave(S)}catch(e){console.error(e)}try{live()}catch(e){console.error(e)}celebrate(S)}
   else if(a==='fxclose'){const fx=$('#fx');fx.classList.remove('on');const n=fx.dataset.next;if(n==='book'){if(IS_OP()){st.view='book';st.bookSel=st.team}}else{st.stage=n;keepSt()}render();scrollTo(0,0)}
   else if(a==='quiz'){const o=sd();o.ans=o.ans||{};o.ans['q'+b.dataset.q]=b.dataset.v;save(docId(st.team,'s3'),300);renderStageBody()}
   else if(a==='pick-task'){const o=sd();o.task=b.dataset.v;save(did(st.team,'s5'),200);syncFields();live()}
