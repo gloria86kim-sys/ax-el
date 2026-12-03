@@ -238,8 +238,8 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .closing{min-height:100vh;background:radial-gradient(circle at 75% 30%,color-mix(in srgb,var(--c) 35%,#0b2a6b),#071a45 70%);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:6vh 6vw 3vh;position:relative}
 .cl-in{display:grid;grid-template-columns:minmax(220px,36vw) 1fr;gap:4vw;align-items:center;max-width:1400px;margin:0 auto;width:100%}.cl-hero{width:100%;max-height:78vh;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
 .cl-k{font-family:'Instrument Serif';font-style:italic;color:#ffc400;font-size:clamp(20px,2vw,30px);margin:0}.closing h1{font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:clamp(44px,6.2vw,104px);line-height:1.02;margin:.15em 0 .3em;letter-spacing:-.02em}.closing h1 span{display:block;font-size:.42em;color:#bcd3ff;margin-bottom:.2em}
-.cl-m{font-size:clamp(22px,2.3vw,36px);line-height:1.45;margin:0 0 .6em;word-break:keep-all}.cl-m b{color:#ffc400}.cl-q{font-family:'Freesentation','Noto Sans KR';font-weight:700;font-size:clamp(18px,1.7vw,26px);border-left:5px solid var(--c);padding:6px 0 6px 18px;margin:0 0 .8em;color:#fff;opacity:.95}
-.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
+.closing h1 i,.cl-m i,.cl-s i{font-style:normal;display:inline-block}.cl-m{font-size:clamp(22px,2.3vw,36px);line-height:1.45;margin:0 0 .3em;word-break:keep-all}.cl-m+.cl-m{margin-bottom:.7em}.cl-q{word-break:keep-all}.cl-m b{color:#ffc400}.cl-q{font-family:'Freesentation','Noto Sans KR';font-weight:700;font-size:clamp(18px,1.7vw,26px);border-left:5px solid var(--c);padding:6px 0 6px 18px;margin:0 0 .8em;color:#fff;opacity:.95}
+.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 .2em;word-break:keep-all}.cl-s+.cl-s{margin-bottom:1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
 @media(max-width:800px){.cl-in{grid-template-columns:1fr;text-align:center}.cl-hero{max-height:40vh}.cl-b{justify-content:center}}
 .sheet{border:3px solid #1b1f3b}.sh-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.sh-k{background:#1b1f3b;color:#7ee0c3;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:22px;padding:4px 14px;margin:0}.sh-top h3{margin:0;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:24px;flex:1}
 .sh-badge{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0002;display:grid;place-items:center;font-family:'Freesentation';font-weight:900;font-size:30px;color:var(--c)}
@@ -752,10 +752,10 @@ const allDone=()=>!!st.team&&STAGES.every(x=>(cache[docId(st.team,x.id)]||{}).do
 function heroCardHTML(){const t=st.team,d=DOM[t];return `<section class="herocard" style="--c:${d.color}"><img src="heroes/full-${t}.webp" alt=""><div><p class="hk">Mission Complete</p><h2><span>${esc(nm()||'')} 교수님은</span>단국 AX-EL 히어로</h2><p class="hs">${esc(d.code)} SQUAD | ${esc(d.name)}<br>오늘 학생이 직접 해내야 하는 일을 지켜 냈습니다.</p></div></section>`}
 function closingHTML(){const t=st.team,d=DOM[t],e=cache[did(t,'s4')]||{};
   return `<section class="closing" style="--c:${d.color}"><div class="cl-in"><img class="cl-hero" src="heroes/full-${t}.webp" alt=""><div class="cl-txt">
-<p class="cl-k">Mission Complete | ${esc(d.code)} SQUAD</p><h1><span>${esc(nm()||'')} 교수님은</span>단국 AX-EL 히어로</h1>
-<p class="cl-m">막을 것인가, 허용할 것인가가 아니었습니다.<br>오늘 우리는 <b>학생이 직접 해내야 하는 일</b>을 찾아냈습니다.</p>
+<p class="cl-k">Mission Complete | ${esc(d.code)} SQUAD</p><h1><span>${esc(nm()||'')} 교수님은</span><i>단국 AX-EL</i> <i>히어로</i></h1>
+<p class="cl-m"><i>막을 것인가, 허용할 것인가가</i> <i>아니었습니다.</i></p><p class="cl-m"><i>오늘 우리는</i> <i><b>학생이 직접 해내야 하는 일</b>을</i> <i>찾아냈습니다.</i></p>
 ${e.noai?`<p class="cl-q">“${esc(e.noai)}”</p>`:''}
-<p class="cl-s">이 기준이 내일의 강의실에서 학생의 진짜 실력을 지켜 낼 거예요. 함께해 주셔서 고맙습니다.</p>
+<p class="cl-s"><i>이 기준이 내일의 강의실에서</i> <i>학생의 진짜 실력을 지켜 낼 거예요.</i></p><p class="cl-s"><i>함께해 주셔서 고맙습니다.</i></p>
 <div class="cl-b"><button class="btn big" data-act="save-today">오늘의 산출물 내 드라이브에 일괄 저장</button><button class="ghost big" data-act="zine" data-t="${t}">우리 영역 초안 보기</button><button class="ghost" data-act="stage">미션 화면으로</button></div></div></div>
 <footer class="cl-f">AX-EL Co-Define | 단국대학교 교육혁신원</footer></section>`}
 function celebrate(S){
