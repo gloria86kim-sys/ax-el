@@ -448,7 +448,7 @@ function ignInner(S){
   const prev=S.n>1?`<button class="ghost" data-act="go" data-s="${STAGES[S.n-2].id}">← 이전 미션</button>`:'';
   if(o.done)return `${prev}<p>클리어 완료 | 배지 <b>${esc(S.badge)}</b> 획득. 내용은 계속 수정할 수 있습니다.</p>${S.n<LAST?`<button class="btn" data-act="go" data-s="${STAGES[S.n].id}">다음 미션 →</button>`:(IS_OP()?'<button class="btn" data-act="book">가이드북 랩으로 →</button>':'<p><b>모든 미션을 마쳤어요. 수고 많으셨습니다!</b></p>')}`;
   const skip=S.id==='s4'&&S.n<LAST?`<button class="ghost" data-act="go" data-s="${STAGES[S.n].id}">다음 미션으로 건너뛰기 →</button>`:'';
-  return `${prev}${skip}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>미션 클리어</button>`;
+  return `${prev}${skip}<p>${miss.length?`<span class="need">클리어 조건 | ${esc(miss.join(', '))}</span>`:'클리어 준비 완료!'}</p><button class="btn big" data-act="ignite" ${miss.length?'disabled':''}>${S.info?'미션 클리어':'저장하고 다음 단계 →'}</button>`;
 }
 function missing(S){
   const o=sd(st.team,S.id);
@@ -602,7 +602,7 @@ ${ta('guide','학생용 과제 지시문','학생에게 그대로 나눠 줄 문
 ${ta('ai','AI 사용 안내','허용하는 것, 허용하지 않는 것, 공개 방법을 나눠 써 주세요',3)}
 <p class="vw" id="vw"></p>${tx('crit','핵심 채점 기준 항목',t5.act||'예: 근거와 해석의 연결')}
 ${rub('','핵심 채점 기준')}
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-act="print-mine">내 개정안 1장 인쇄, PDF 저장</button>${saveBtn('save-mine')}</div></section>`;
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-act="print-mine">내 개정안 1장 인쇄, PDF 저장</button></div></section>`;
   if(S.id==='s8')return `${seeriBtn('공통 원칙과 조건 초안')}<section class="card"><h3>세 과목 나란히 보기</h3><div id="mates">${matesHTML(S)}</div></section>
 <section class="card" style="margin-top:16px"><h3>우리 영역의 기준</h3>${ta('prin','공통 원칙 1개','예: 결과물과 함께, 학생이 근거를 고른 과정을 직접 보여 주는 장면을 반드시 둠',2)}${ta('vary','과목에 따라 달라지는 조건 1개','예: 수강생이 많은 과목은 구술 대신 감독하 짧은 서면 응답으로 바꿈',2)}</section>`;
   if(S.id==='s9')return `${seeriBtn('발표 문장 초안')}<section class="card"><h3>3분 발표 구성</h3>
@@ -612,7 +612,7 @@ ${rub('','핵심 채점 기준')}
 `;
   if(S.id==='s10'){const done=!!o.done;
     return `${seeriBtn('6단계 가이드 초안 전체')}<section class="card fw">${FW.map(([k,no,en,q,ph])=>`<div class="fwb"><p class="fwn"><span>${no}</span> / ${en}</p><h3>${q}</h3>${ta(k,q,ph,7)}</div>`).join('')}</section>
-<section class="card"><h3>${done?'저장 완료! 이제 공유해요':'다 고치셨으면 아래 미션 클리어를 눌러 저장 완료해 주세요'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="zine" data-t="${t}">초안 보기</button><button class="ghost" data-act="pitch" data-t="${t}">피치덱 1장 보기</button>${saveBtn('save-team',`data-t="${t}"`)}</div></section>`}
+<section class="card"><h3>${done?'저장 완료! 이제 공유해요':'다 고치셨으면 아래 [저장하고 다음 단계]를 눌러 주세요'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="zine" data-t="${t}">초안 보기</button><button class="ghost" data-act="pitch" data-t="${t}">피치덱 1장 보기</button></div></section>`}
   return '';
 }
 function renderStageBody(){const S=STAGES.find(x=>x.id===st.stage);$('#sbody').innerHTML=bodyHTML(S,DOM[st.team]);syncFields();live()}
@@ -786,6 +786,17 @@ async function saveDrive(items,label){
   catch(e){toast('드라이브 저장 실패: '+((e&&e.message)||e))}
 }
 const saveBtn=(act,extra='')=>SAVE_URL()?`<button class="ghost" data-act="${act}" ${extra}>내 드라이브에 저장</button>`:'';
+const STAGE_EXTRA={s2:['course','item','now','tasktxt','behavior','seeri'],s6:['t1.authors','t1.q1','t1.goal','t1.sec','t1.open','t1.name','t1.cond','t1.c1','t1.c2','t1.c3','t1.r3','t1.r2','t1.r1','t1.p1','t1.p2'],s5:['verb'],s4:['noai','noaiWhy']};
+const KEYLABEL={course:'과목명',item:'고칠 평가 항목',now:'지금 적힌 평가 문구',tasktxt:'강의계획서의 시험, 과제',behavior:'학생이 직접 해내야 하는 일',seeri:'쎄리가 쓴 답안',verb:'학습목표 동사',noai:'NO AI 핵심 역량',noaiWhy:'양보할 수 없는 이유','t1.authors':'공동 집필진','t1.q1':'Q1 학생이 반드시 직접 할 수 있어야 하는 한 가지','t1.goal':'Q2 목표','t1.sec':'보안평가(AI 불가)','t1.open':'개방평가(AI와 함께)','t1.name':'Q3 핵심과제','t1.cond':'AI 사용 범위','t1.c1':'Q4 평가기준 ①','t1.c2':'Q4 평가기준 ②','t1.c3':'Q4 평가기준 ③','t1.r3':'루브릭 우수','t1.r2':'루브릭 보통','t1.r1':'루브릭 미흡','t1.p1':'Q5 수업 활동 ①','t1.p2':'Q5 수업 활동 ②',mode:'평가 방식',syl:'강의계획서 새 평가 문구',guide:'학생용 과제 지시문',ai:'AI 사용 안내',crit:'핵심 채점 기준',r3:'우수',r2:'보통',r1:'미흡',result:'세 과목에 적용해 본 결과',caution:'적용 시 주의할 조건',g1:'01 GOAL',g2:'02 EVIDENCE',g3:'03 TASK',g4:'04 CRITERIA',g5:'05 PRACTICE',g6:'06 AGREEMENT'};
+function stageItems(S){const t=st.team,o=sd(),d=DOM[t];const keys=[...new Set([...(STAGE_EXTRA[S.id]||[]),...S.req,...S.draft])];
+  const rows=keys.map(k=>{let v=getp(o,k);if(typeof v==='boolean')v=v?'선택':'';return [KEYLABEL[k]||k,String(v??'').trim()]}).filter(r=>r[1]);
+  const who=S.own?(nm()||'교수'):'팀';
+  const body=`<section><h1>${esc(S.title)}</h1><p class="sub">AX-EL Co-Define | ${esc(d.ch)}장 ${esc(d.name)} | ${esc(S.sub||'')} | ${esc(S.own?who+' 교수':'팀 공동')} | ${new Date().toLocaleString('ko-KR')}</p><table>${rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table></section>`;
+  const items=[{folder:[tFolder(t),'단계별 산출물'],name:`${String(S.n).padStart(2,'0')}_${S.title.replace(/[①②③]/g,m=>({'①':'1','②':'2','③':'3'})[m])}_${who}`,html:docHTML(S.title,body),pdf:true}];
+  if(S.id==='s7'){const m2=myOf(t,'s2');items.push(revItem(t,{o1:{...m2,name:m2.name||nm()},o2:m2,o3:{},o7:o}))}
+  if(S.id==='s10'||S.id==='s9')items.push(...teamItems(t));
+  return items}
+function stageSave(S){if(!SAVE_URL())return;saveDrive(stageItems(S),`${S.title} 산출물`)}
 function revItem(t,r){return {folder:[tFolder(t),'개인 평가 개정안'],name:`개정안_${r.o1.course||'과목'}_${r.o1.name||''}`,html:docHTML('개인 평가 개정안',revisionHTML(t,r)),pdf:true}}
 function teamItems(t){return [{folder:[tFolder(t)],name:`${DOM[t].ch}장_초안_웹진`,html:zineDoc([t]),pdf:true},{folder:[tFolder(t)],name:`${DOM[t].ch}장_피치덱`,html:pitchDoc(t),pdf:true}]}
 const box=v=>`<div class="box">${esc(v||'')}</div>`;
@@ -947,7 +958,7 @@ document.addEventListener('click',async e=>{
   else if(a==='begin'){keepSt();const first=STAGES.find(x=>!(cache[docId(st.team,x.id)]||{}).done);st.stage=first?first.id:STAGES[LAST-1].id;st.view='stage';render();scrollTo(0,0)}
   else if(a==='stage'){st.view=st.team?'stage':'pick';render()}
   else if(a==='go'){st.stage=b.dataset.s;st.view='stage';keepSt();render();scrollTo(0,0)}
-  else if(a==='ignite'){const S=STAGES.find(x=>x.id===st.stage);if(missing(S).length)return;const o=sd();o.done=true;o.at=new Date().toISOString();save(docId(st.team,S.id),50);live();celebrate(S)}
+  else if(a==='ignite'){const S=STAGES.find(x=>x.id===st.stage);if(missing(S).length)return;const o=sd();o.done=true;o.at=new Date().toISOString();save(docId(st.team,S.id),50);if(!S.info)stageSave(S);live();celebrate(S)}
   else if(a==='fxclose'){const fx=$('#fx');fx.classList.remove('on');const n=fx.dataset.next;if(n==='book'){if(IS_OP()){st.view='book';st.bookSel=st.team}}else{st.stage=n;keepSt()}render();scrollTo(0,0)}
   else if(a==='quiz'){const o=sd();o.ans=o.ans||{};o.ans['q'+b.dataset.q]=b.dataset.v;save(docId(st.team,'s3'),300);renderStageBody()}
   else if(a==='pick-task'){const o=sd();o.task=b.dataset.v;save(did(st.team,'s5'),200);syncFields();live()}
