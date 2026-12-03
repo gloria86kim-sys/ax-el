@@ -239,7 +239,7 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .cl-in{display:grid;grid-template-columns:minmax(220px,36vw) 1fr;gap:4vw;align-items:center;max-width:1400px;margin:0 auto;width:100%}.cl-hero{width:100%;max-height:78vh;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
 .cl-k{font-family:'Instrument Serif';font-style:italic;color:#ffc400;font-size:clamp(20px,2vw,30px);margin:0}.closing h1{font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:clamp(44px,6.2vw,104px);line-height:1.02;margin:.15em 0 .3em;letter-spacing:-.02em}.closing h1 span{display:block;font-size:.42em;color:#bcd3ff;margin-bottom:.2em}
 .closing h1 i,.cl-m i,.cl-s i{font-style:normal;display:inline-block}.cl-m{font-size:clamp(22px,2.3vw,36px);line-height:1.45;margin:0 0 .3em;word-break:keep-all}.cl-m+.cl-m{margin-bottom:.7em}.cl-q{word-break:keep-all}.cl-m b{color:#ffc400}.cl-q{font-family:'Freesentation','Noto Sans KR';font-weight:700;font-size:clamp(18px,1.7vw,26px);border-left:5px solid var(--c);padding:6px 0 6px 18px;margin:0 0 .8em;color:#fff;opacity:.95}
-.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 .2em;word-break:keep-all}.cl-s+.cl-s{margin-bottom:1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
+.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 .2em;word-break:keep-all}.cl-s+.cl-s{margin-bottom:1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.qlist{margin:6px 0 0;padding-left:1.2em;line-height:1.7;word-break:keep-all}.qlist li{margin:2px 0}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
 @media(max-width:800px){.cl-in{grid-template-columns:1fr;text-align:center}.cl-hero{max-height:40vh}.cl-b{justify-content:center}}
 .sheet{border:3px solid #1b1f3b}.sh-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.sh-k{background:#1b1f3b;color:#7ee0c3;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:22px;padding:4px 14px;margin:0}.sh-top h3{margin:0;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:24px;flex:1}
 .sh-badge{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0002;display:grid;place-items:center;font-family:'Freesentation';font-weight:900;font-size:30px;color:var(--c)}
@@ -290,12 +290,12 @@ const STAGES=[{id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'AX-EL 평�
  story:'진단을 받고, 쎄리에게 내 과제를 맡겨 본 뒤, 학생이 직접 해내야 하는 일을 적어 주세요.',mission:'진단 → 쎄리에게 요청하기 → 학생이 직접 해내야 하는 일',req:['course','item','behavior'],draft:['behavior']},
 {id:'o3',n:5,info:1,own:1,title:'미니특강 ③',sub:'To-BE, AX 시대 좋은 평가란?',time:['11:00','11:15'],badge:'Listener',sec:'',
  story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
-{id:'s5',n:6,title:'AX 목표를 쓰다 ①',sub:'동사 카드 활동',time:['11:15','11:45'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
+{id:'s5',n:6,title:'AX 목표를 쓰다 ①',sub:'동사 카드 활동',time:['11:15','11:45'],badge:'Card Alchemist',sec:'01 GOAL',off:true,info:1,own:1,
  story:'카드를 펼쳐 놓고 팀이 함께 이야기해요. 평가 방식은 아직 정하지 않아요.',mission:'경매에 올릴 후보 동사 2개',
- offList:['빨강 카드부터 봐요. 우리 강의계획서에 이런 목표가 익숙하지 않나요? 이 동사로는 학생이 무엇을 했는지 보일까요?','공통 카드와 우리 영역 카드를 넘기며 물어요. 이 행동을 AI가 대신하면 학생에게 무엇이 남나요?','우리 학생이 졸업 뒤에도 꼭 스스로 해내야 하는 일은 무엇인지, 각자 한 장씩 골라 이유를 말해요','대화에서 가장 많이 나온 카드 2장을 경매 후보로 정해요(1장 이상은 우리 영역 동사). 더 유력한 1장을 아래에서 선택해요'],req:['verb'],draft:[]},
+ offList:['빨강 카드부터 봐요. 우리 강의계획서에 이런 목표가 익숙하지 않나요? 이 동사로는 학생이 무엇을 했는지 보일까요?','공통 카드와 우리 영역 카드를 넘기며 물어요. 이 행동을 AI가 대신하면 학생에게 무엇이 남나요?','우리 학생이 졸업 뒤에도 꼭 스스로 해내야 하는 일은 무엇인지, 각자 한 장씩 골라 이유를 말해요','대화에서 가장 많이 나온 카드 2장을 경매 후보로 정해요(1장 이상은 우리 영역 동사). 경매와 동사 입력은 다음 미션에서 해요'],req:[],draft:[]},
 {id:'s4',n:7,title:'AX 목표를 쓰다 ②',sub:'NO AI 핵심 역량',time:['11:45','12:10'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
  story:'코인 경매로 동사를 정하고, 우리 팀이 절대 양보할 수 없는 목표 하나를 문장으로 써 주세요.',mission:'No AI 핵심 역량 1개',
- offList:['후보 2장을 테이블에 두고, 코인을 나눠 들고 다른 팀 테이블을 돌며 걸어요. 우리 팀에는 못 걸고, 한 카드에 2개 이상. 개방, 보안은 아직 따지지 않아요','더 많이 받은 카드가 낙찰이에요. 다른 카드로 바꾸려면 이유를 한 문장으로 말해요. 낙찰 카드가 ①에서 고른 동사와 다르면 ①로 돌아가 바꿔 주세요','낙찰받은 동사에 대상을 붙여 목표 문장을 만들어요. 예: 1차 사료를 직접 비교해 해석하다','AI에게 절대 맡길 수 없는 것 하나를 팀이 합의해요','그 한 가지를 아래에 입력해요'],req:['noai'],draft:['noai','noaiWhy']},
+ offList:['후보 2장을 테이블에 두고, 코인을 나눠 들고 다른 팀 테이블을 돌며 걸어요. 우리 팀에는 못 걸고, 한 카드에 2개 이상. 개방, 보안은 아직 따지지 않아요','더 많이 받은 카드가 낙찰이에요. 다른 카드로 바꾸려면 이유를 한 문장으로 말해요. 낙찰 동사를 아래 학습목표 동사 칸에서 선택해요. 카드에 없는 동사면 기타를 골라 직접 써요','낙찰받은 동사에 대상을 붙여 목표 문장을 만들어요. 예: 1차 사료를 직접 비교해 해석하다','AI에게 절대 맡길 수 없는 것 하나를 팀이 합의해요','그 한 가지를 아래에 입력해요'],req:['noai'],draft:['noai','noaiWhy']},
 {id:'s6',n:8,title:'AX 평가를 쓰다 ①',sub:'AX-EL RE:WRITE 시트',time:['13:10','13:30'],badge:'Rebuilder',sec:'01~05',
  story:'종이 시트에 먼저 함께 쓰고, 그대로 옮겨 적어 주세요. 막히면 쎄리에게 힌트나 초안을 받아요.',mission:'시트의 Q1~Q5를 옮겨 적기',
  req:['t1.q1','t1.goal','t1.name','t1.cond','t1.c1','t1.r3','t1.r2','t1.r1','t1.p1'],draft:['t1.q1','t1.goal','t1.name','t1.cond','t1.c1','t1.c2','t1.c3','t1.r3','t1.r2','t1.r1','t1.p1','t1.p2']},
@@ -451,7 +451,7 @@ function ignInner(S){
 function missing(S){
   const o=sd(st.team,S.id);
   if(S.id==='s3'){const a=o.ans||{};const left=QUIZ.filter((q,i)=>!a['q'+i]).length;return (left?[`판별 ${left}개 남음`]:[]).concat(S.req.filter(k=>!String(getp(o,k)||'').trim()).map(k=>labelOf(k)))}
-  return S.req.filter(k=>!String(getp(o,k)||'').trim()).map(k=>labelOf(k));
+  return (S.id==='s4'&&!String((cache[did(st.team,'s5')]||{}).verb||'').trim()?['학습목표 동사']:[]).concat(S.req.filter(k=>!String(getp(o,k)||'').trim()).map(k=>labelOf(k)));
 }
 function labelOf(k){const el=$(`[data-k="${k}"]`);const l=el&&el.closest('.f');return l?l.querySelector('span').textContent:k}
 const ta=(k,l,ph='',rows=3)=>`<label class="f"><span>${l}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}"></textarea></label>`;
@@ -557,8 +557,9 @@ async function seeriTry(){
 function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT로 시작해요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요. 오늘 함께 찾을 것은 하나예요. 학생이 직접 해내야 하는 일은 무엇인가.',ow:'환영사를 들어요.',o2:'오늘 함께 만들 AX-EL 평가 가이드북을 소개해요.',o4:'AS-IS: 단국대 강의계획서에서 평가가 지금 어떻게 쓰이고 있는지 들어요.',o3:'To-BE: 학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.',of:'오늘 만든 초안을 함께 봐요. 수고 많으셨습니다. 마지막으로 사진을 찍어요!'}[S.id];
   const extra=S.id==='of'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="zine" data-t="${st.team}">우리 영역 초안 보기</button><button class="ghost" data-act="zine" data-t="all">전체 초안 보기</button><button class="ghost" data-act="closing">클로징 화면 열기</button></div>`:'';
   return `<section class="card infoc"><p class="big">${esc(msg)}</p>${extra}<p class="note">이 시간에는 입력할 것이 없어요. 끝나면 아래 <b>미션 클리어</b>를 눌러 주세요.</p></section>`}
+function QCARD(){return `<section class="card"><h3>카드를 보며 나눌 질문</h3><p class="sub">정답은 없어요. 한 질문에 한 분씩 돌아가며 답해 보세요</p><p class="kick2" style="margin-top:14px">빨강 카드 앞에서</p><ul class="qlist"><li>우리 강의계획서에 이 동사가 들어 있나요? 몇 번이나 쓰였을까요?</li><li>'이해하다'를 했는지 안 했는지, 우리는 시험에서 무엇을 보고 판단했나요?</li><li>학생이 이 목표를 AI 답변을 복사해서 채울 수 있을까요?</li><li>이 빨강 카드를 우리 영역 카드로 바꾼다면 어떤 카드가 가장 가까울까요?</li></ul><p class="kick2" style="margin-top:14px">우리 영역 카드를 넘기며</p><ul class="qlist"><li>이 동사를 우리 수업 장면으로 말하면, 학생은 무엇을 하고 있나요?</li><li>이 행동을 AI가 대신하면 학생에게 무엇이 남나요?</li><li>이 동사는 결과물로 보나요, 과정으로 보나요? 무엇을 보면 알 수 있나요?</li><li>우리 영역 사람이라면 '이건 꼭 직접 해 봐야 한다'고 말할 카드는 무엇인가요?</li></ul><p class="kick2" style="margin-top:14px">공통 카드와 비교하며</p><ul class="qlist"><li>공통 카드로도 충분한데 굳이 우리 영역 카드를 쓸 이유가 있나요?</li><li>다른 영역 교수님이 이 카드를 보면 우리 영역 목표라고 알아볼까요?</li><li>공통 카드와 우리 영역 카드를 하나씩 합치면 더 분명해지나요?</li></ul><p class="kick2" style="margin-top:14px">우리 학생을 떠올리며</p><ul class="qlist"><li>졸업한 우리 학생이 현장에서 AI 없이 꼭 해내야 하는 순간은 언제인가요?</li><li>AI를 잘 쓰는 학생과 AI에 기대기만 하는 학생은 어떤 카드에서 차이가 날까요?</li><li>10년 뒤에도 이 동사가 우리 영역의 핵심일까요?</li><li>학생이 이 행동을 해냈을 때, 우리는 어떤 순간에 '됐다'고 느끼나요?</li></ul><p class="kick2" style="margin-top:14px">후보 2장을 정할 때</p><ul class="qlist"><li>가장 많이 손이 간 카드는 무엇이었나요? 왜 그 카드였나요?</li><li>다른 팀에게 30초 안에 이 카드를 설득할 수 있나요?</li><li>두 카드 중 하나만 남긴다면, 버리는 쪽이 더 아까운 카드는 무엇인가요?</li></ul></section>`;}
 function bodyHTML(S,d){
-  if(S.info)return infoBody(S);
+  if(S.info&&S.id!=='s5')return infoBody(S);if(S.id==='s5')return QCARD();
   const o=sd(),t=st.team,m1=myOf(t,'s2'),m2=m1,m3={},t5=cache[did(t,'s5')]||{},t8=cache[did(t,'s8')]||{};
   const rub=(pre,head)=>`<div class="f"><span>3수준 루브릭 | ${esc(head)}</span></div><div class="rub"><b>우수</b>${ta(pre+'r3','우수 수준','관찰할 수 있는 행동으로 써 주세요',2).replace('class="f"','class="f" style="margin:0"')}<b>보통</b>${ta(pre+'r2','보통 수준','',2).replace('class="f"','class="f" style="margin:0"')}<b>미흡</b>${ta(pre+'r1','미흡 수준','',2).replace('class="f"','class="f" style="margin:0"')}</div>`;
   if(S.id==='s2'){const tk=sylTasks();return `<section class="card step"><span class="sn">1</span><div><h3>강의계획서 진단 받기</h3><p class="sub">PDF를 올리면 자동으로 진단해요(1분). 결과는 교수님만 봐요</p><a class="btn big" href="rehearsal.html#prof" style="text-decoration:none;display:inline-flex">진단하러 가기</a></div></section>
@@ -570,13 +571,13 @@ ${tk&&tk.text?'<button class="ghost s" data-act="seeri-fill">진단한 강의계
 <section class="card step"><span class="sn">3</span><div style="flex:1"><h3>그렇다면, 학생이 직접 해내야 하는 일은 무엇일까요?</h3><p class="sub">AI를 막을지 허용할지가 아니에요. 이 과제에서 학생이 꼭 스스로 해내야 하는데, 지금 평가로는 확인하기 어려운 일을 한 문장으로 적어 주세요</p>
 ${ta('behavior','학생이 직접 해내야 하는 일',`예: ${EX[t]}`,2)}<p class="vw" id="vw"></p></div></section>
 <section class="card"><h3>우리 팀 세 과목</h3><div id="mates">${matesHTML(S)}</div></section>`}
-  if(S.id==='s4')return `<section class="card noai-card"><p class="kick2">NO AI 핵심 역량</p><h3>우리 영역에서 절대 양보할 수 없는 한 가지 목표</h3><p class="sub">AI가 대신해 줄 수 없고, 학생이 반드시 스스로 해내야 하는 한 가지를 한 문장으로 적어 주세요</p>
+  if(S.id==='s4'){const L=toList(t),v5=(cache[did(t,'s5')]||{}).verb||'',inL=!v5||L.some(x=>x.n===v5),oth=!inL||(cache[did(t,'s5')]||{}).verbEtc;
+    return `<section class="card"><h3>학습목표 동사</h3><p class="sub">경매에서 낙찰받은 동사를 선택해 주세요. 이 동사가 RE:WRITE 시트의 '학습목표 동사'가 돼요</p>
+<label class="f"><span>학습목표 동사</span><select data-vk="sel"><option value="">선택</option>${L.map(x=>`<option${x.n===v5&&!oth?' selected':''}>${esc(x.n)}</option>`).join('')}<option value="__etc"${oth?' selected':''}>기타 (직접 입력)</option></select></label>
+${oth?`<label class="f"><span>기타 동사</span><input data-vk="etc" value="${esc(inL?'':v5)}" placeholder="예: 재구성하다"></label>`:''}</section>
+<section class="card noai-card"><p class="kick2">NO AI 핵심 역량</p><h3>우리 영역에서 절대 양보할 수 없는 한 가지 목표</h3><p class="sub">AI가 대신해 줄 수 없고, 학생이 반드시 스스로 해내야 하는 한 가지를 한 문장으로 적어 주세요</p>
 ${ta('noai','No AI 핵심 역량',`예: ${EX[t]}`,3)}${ta('noaiWhy','왜 양보할 수 없나요(선택)','예: 이 능력이 없으면 졸업 후 현장에서 AI 결과를 검증할 수 없어요',2)}</section>
-<details class="card"><summary><b>참고: 우리 영역 동사 카드 ${toList(t).length}장</b></summary><div class="chips" style="margin-top:10px">${toList(t).map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details>`;
-  if(S.id==='s5'){const L=toList(t);
-    return `<section class="card"><h3>우리 영역의 학습목표 동사</h3><p class="sub">후보 2장 중 더 유력한 동사 하나를 선택해 주세요. 경매 결과가 다르면 나중에 바꿀 수 있어요. 이 동사가 RE:WRITE 시트의 '학습목표 동사'가 돼요</p>
-<label class="f"><span>학습목표 동사</span><select data-k="verb"><option value="">선택</option>${L.map(v=>`<option>${esc(v.n)}</option>`).join('')}</select></label>
-<details class="card" style="margin-top:10px"><summary><b>동사 카드 ${L.length}장 다시 보기</b></summary><div class="chips" style="margin-top:10px">${L.map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details></section>`}
+<details class="card"><summary><b>참고: 우리 영역 동사 카드 ${toList(t).length}장</b></summary><div class="chips" style="margin-top:10px">${toList(t).map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details>`;}
   if(S.id==='s6'){const x=o.t1=o.t1||{};if(!x.q1&&(cache[did(t,'s4')]||{}).noai){x.q1=cache[did(t,'s4')].noai;if(x.sec===undefined&&x.open===undefined)x.sec=true;}
     const q=(no,tag,txt,ex)=>`<div class="shq"><span class="shqn">${no}.</span>${tag?`<span class="shqt">[${tag}]</span>`:''}<b>${txt}</b>${ex?`<p class="shqe">${ex}</p>`:''}</div>`;
     return `${seeriBtn('RE:WRITE 시트 초안')}<section class="card sheet" style="--c:${d.color}">
@@ -784,9 +785,9 @@ async function saveDrive(items,label){
   catch(e){toast('드라이브 저장 실패: '+((e&&e.message)||e))}
 }
 const saveBtn=(act,extra='')=>SAVE_URL()?`<button class="ghost" data-act="${act}" ${extra}>내 드라이브에 저장</button>`:'';
-const STAGE_EXTRA={s2:['course','item','now','tasktxt','behavior','seeri'],s6:['t1.authors','t1.q1','t1.goal','t1.sec','t1.open','t1.name','t1.cond','t1.c1','t1.c2','t1.c3','t1.r3','t1.r2','t1.r1','t1.p1','t1.p2'],s5:['verb'],s4:['noai','noaiWhy']};
+const STAGE_EXTRA={s2:['course','item','now','tasktxt','behavior','seeri'],s6:['t1.authors','t1.q1','t1.goal','t1.sec','t1.open','t1.name','t1.cond','t1.c1','t1.c2','t1.c3','t1.r3','t1.r2','t1.r1','t1.p1','t1.p2'],s4:['verb','noai','noaiWhy']};
 const KEYLABEL={course:'과목명',item:'고칠 평가 항목',now:'지금 적힌 평가 문구',tasktxt:'강의계획서의 시험, 과제',behavior:'학생이 직접 해내야 하는 일',seeri:'쎄리가 쓴 답안',verb:'학습목표 동사',noai:'NO AI 핵심 역량',noaiWhy:'양보할 수 없는 이유','t1.authors':'공동 집필진','t1.q1':'Q1 학생이 반드시 직접 할 수 있어야 하는 한 가지','t1.goal':'Q2 목표','t1.sec':'보안평가(AI 불가)','t1.open':'개방평가(AI와 함께)','t1.name':'Q3 핵심과제','t1.cond':'AI 사용 범위','t1.c1':'Q4 평가기준 ①','t1.c2':'Q4 평가기준 ②','t1.c3':'Q4 평가기준 ③','t1.r3':'루브릭 우수','t1.r2':'루브릭 보통','t1.r1':'루브릭 미흡','t1.p1':'Q5 수업 활동 ①','t1.p2':'Q5 수업 활동 ②',mode:'평가 방식',syl:'강의계획서 새 평가 문구',guide:'학생용 과제 지시문',ai:'AI 사용 안내',crit:'핵심 채점 기준',r3:'우수',r2:'보통',r1:'미흡',result:'세 과목에 적용해 본 결과',caution:'적용 시 주의할 조건',g1:'01 GOAL',g2:'02 EVIDENCE',g3:'03 TASK',g4:'04 CRITERIA',g5:'05 PRACTICE',g6:'06 AGREEMENT'};
-function stageItems(S){const t=st.team,o=sd(),d=DOM[t];const keys=[...new Set([...(STAGE_EXTRA[S.id]||[]),...S.req,...S.draft])];
+function stageItems(S){const t=st.team,d=DOM[t],o=S.id==='s4'?{...sd(),verb:(cache[did(t,'s5')]||{}).verb||''}:sd();const keys=[...new Set([...(STAGE_EXTRA[S.id]||[]),...S.req,...S.draft])];
   const rows=keys.map(k=>{let v=getp(o,k);if(typeof v==='boolean')v=v?'선택':'';return [KEYLABEL[k]||k,String(v??'').trim()]}).filter(r=>r[1]);
   const who=S.own?(nm()||'교수'):'팀';
   const body=`<section><h1>${esc(S.title)}</h1><p class="sub">AX-EL Co-Define | ${esc(d.ch)}장 ${esc(d.name)} | ${esc(S.sub||'')} | ${esc(S.own?who+' 교수':'팀 공동')} | ${new Date().toLocaleString('ko-KR')}</p><table>${rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table></section>`;
@@ -1018,9 +1019,10 @@ function onField(e){
   if(isOwn(st.stage)){const o=sd();o.name=nm()||'';o.pid=myPid()}
   save(docId(st.team,st.stage));live();
 }
-document.addEventListener('input',e=>{const rv=e.target.closest('[data-rv]');if(rv&&st.team){const v=verbList(st.team)[rvIdx],me=myRv();me.items[v.id]=me.items[v.id]||{};me.items[v.id][rv.dataset.rv]=rv.value;rvSave();live();return}if(e.target.id==='heroName'){st.me=e.target.value;const w=$('#wname'),p=$('#pname'),n=nm()||'ㅇㅇㅇ';if(w)w.textContent=n;if(p)p.textContent=(n.length>7?n.slice(0,7)+'…':n)+' 교수님';return}onField(e)});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.vk==='etc'){onVk(e.target);return}const rv=e.target.closest('[data-rv]');if(rv&&st.team){const v=verbList(st.team)[rvIdx],me=myRv();me.items[v.id]=me.items[v.id]||{};me.items[v.id][rv.dataset.rv]=rv.value;rvSave();live();return}if(e.target.id==='heroName'){st.me=e.target.value;const w=$('#wname'),p=$('#pname'),n=nm()||'ㅇㅇㅇ';if(w)w.textContent=n;if(p)p.textContent=(n.length>7?n.slice(0,7)+'…':n)+' 교수님';return}onField(e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='heroName')$('[data-act=start]').click()});
-document.addEventListener('change',e=>{const el=e.target;if(el.closest('[data-rv]'))return;if(el.type==='radio'||el.type==='checkbox'||el.tagName==='SELECT')onField(e)});
+function onVk(el){const t=st.team,id=did(t,'s5'),o=cache[id]=cache[id]||{};if(el.dataset.vk==='sel'){if(el.value==='__etc'){o.verbEtc=true;o.verb=''}else{o.verbEtc=false;o.verb=el.value}save(id,200);render();return}o.verb=el.value.trim();o.verbEtc=true;save(id,400)}
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.vk){onVk(el);return}if(el.closest('[data-rv]'))return;if(el.type==='radio'||el.type==='checkbox'||el.tagName==='SELECT')onField(e)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#fx').classList.contains('on'))$('#fx [data-act]').click();else $('#ai').hidden=true}});
 setInterval(()=>{if(st.view==='stage'){const S=STAGES.find(x=>x.id===st.stage),p=$('.pill.time');if(p&&S)p.innerHTML=timeInfo(S)}},30000);
 
