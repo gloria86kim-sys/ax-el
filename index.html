@@ -756,7 +756,7 @@ function closingHTML(){const t=st.team,d=DOM[t],e=cache[did(t,'s4')]||{};
 <p class="cl-m"><i>막을 것인가, 허용할 것인가가</i> <i>아니었습니다.</i></p><p class="cl-m"><i>오늘 우리는</i> <i><b>학생이 직접 해내야 하는 일</b>을</i> <i>찾아냈습니다.</i></p>
 ${e.noai?`<p class="cl-q">“${esc(e.noai)}”</p>`:''}
 <p class="cl-s"><i>이 기준이 내일의 강의실에서</i> <i>학생의 진짜 실력을 지켜 낼 거예요.</i></p><p class="cl-s"><i>함께해 주셔서 고맙습니다.</i></p>
-<div class="cl-b"><button class="btn big" data-act="save-today">오늘의 산출물 내 드라이브에 일괄 저장</button><button class="ghost big" data-act="zine" data-t="${t}">우리 영역 초안 보기</button><button class="ghost" data-act="stage">미션 화면으로</button></div></div></div>
+<div class="cl-b"><button class="btn big" data-act="save-today">오늘의 산출물 다운로드 받기</button><button class="ghost big" data-act="zine" data-t="${t}">우리 영역 초안 보기</button><button class="ghost" data-act="stage">미션 화면으로</button></div></div></div>
 <footer class="cl-f">AX-EL Co-Define | 단국대학교 교육혁신원</footer></section>`}
 function celebrate(S){
   const fx=$('#fx');
@@ -981,7 +981,12 @@ document.addEventListener('click',async e=>{
   else if(a==='docv-save'){const {html,name}=window.__docv;const t=window.__docvT;saveDrive([{folder:[t&&t!=='all'?tFolder(t):'전체'],name,html,pdf:true}],name)}
   else if(a==='save-mine'){const t=st.team,r={o1:myOf(t,'s2'),o2:myOf(t,'s2'),o3:{},o7:myOf(t,'s7')};r.o1={...r.o1,name:r.o1.name||nm()};saveDrive([revItem(t,r)],'내 개정안')}
   else if(a==='closing'){st.view='closing';render();scrollTo(0,0)}
-  else if(a==='save-today'){const t=st.team,items=[...teamItems(t)];const m2=myOf(t,'s2'),m7=myOf(t,'s7');if((m7.syl||'').trim())items.push(revItem(t,{o1:{...m2,name:m2.name||nm()},o2:m2,o3:{},o7:m7}));await saveDrive(items,'오늘의 산출물')}
+  else if(a==='save-today'){const t=st.team,items=[...teamItems(t)];const m2=myOf(t,'s2'),m7=myOf(t,'s7');if((m7.syl||'').trim())items.push(revItem(t,{o1:{...m2,name:m2.name||nm()},o2:m2,o3:{},o7:m7}));const heads=[],bodies=[];items.forEach(it=>{const h=it.html||'';const hd=(h.match(/<head[^>]*>([\s\S]*?)<\/head>/i)||[])[1]||'';const bd=(h.match(/<body[^>]*>([\s\S]*?)<\/body>/i)||[])[1]||h;heads.push(hd.replace(/<title>[\s\S]*?<\/title>/i,''));bodies.push(`<section style="page-break-after:always">${bd}</section>`)});
+    const fn=`AX-EL_오늘의 산출물_${DOM[t].code}_${nm()||'교수'}.html`;
+    const all=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(fn)}</title>${[...new Set(heads)].join('')}</head><body>${bodies.join('')}</body></html>`;
+    const u=URL.createObjectURL(new Blob([all],{type:'text/html'}));const ln=document.createElement('a');ln.href=u;ln.download=fn;document.body.appendChild(ln);ln.click();ln.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    toast('내 PC에 다운로드했어요. 열어서 인쇄하면 PDF로도 저장돼요');
+    await saveDrive(items,'오늘의 산출물')}
   else if(a==='save-team'){saveDrive(teamItems(b.dataset.t),`${DOM[b.dataset.t].ch}장 초안과 피치덱`)}
   else if(a==='save-all'){const items=[{folder:['전체'],name:'AX-EL_초안_전체_웹진',html:zineDoc(ORDER),pdf:true},...ORDER.flatMap(t=>[...teamItems(t),...memberRows(t).filter(r=>(r.o7.syl||'').trim()).map(r=>revItem(t,r))])];
     for(let i=0;i<items.length;i+=8)await saveDrive(items.slice(i,i+8),`전체 산출물 ${Math.min(i+8,items.length)}/${items.length}`)}
