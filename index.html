@@ -235,6 +235,12 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .herocard img{height:min(46vh,380px);display:block}.herocard>div{padding-bottom:28px}.hk{font-family:'Instrument Serif';font-style:italic;color:var(--c);font-size:28px;margin:0}.herocard h2{font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:clamp(34px,4.4vw,64px);line-height:1.1;margin:6px 0 10px;color:#1b1f3b}.herocard h2 span{display:block;font-size:.55em;color:var(--c)}.hs{color:#4a5468;font-size:16px;margin:0}
 #fx .hero-in{max-width:900px;width:92vw;background:transparent;box-shadow:none;padding:0}#fx .hero-in .herocard{margin-bottom:16px}
 @media(max-width:700px){.herocard{grid-template-columns:1fr;text-align:center}.herocard img{margin:0 auto;height:240px}}
+.closing{min-height:100vh;background:radial-gradient(circle at 75% 30%,color-mix(in srgb,var(--c) 35%,#0b2a6b),#071a45 70%);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:6vh 6vw 3vh;position:relative}
+.cl-in{display:grid;grid-template-columns:minmax(220px,36vw) 1fr;gap:4vw;align-items:center;max-width:1400px;margin:0 auto;width:100%}.cl-hero{width:100%;max-height:78vh;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.cl-k{font-family:'Instrument Serif';font-style:italic;color:#ffc400;font-size:clamp(20px,2vw,30px);margin:0}.closing h1{font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:clamp(44px,6.2vw,104px);line-height:1.02;margin:.15em 0 .3em;letter-spacing:-.02em}.closing h1 span{display:block;font-size:.42em;color:#bcd3ff;margin-bottom:.2em}
+.cl-m{font-size:clamp(22px,2.3vw,36px);line-height:1.45;margin:0 0 .6em;word-break:keep-all}.cl-m b{color:#ffc400}.cl-q{font-family:'Freesentation','Noto Sans KR';font-weight:700;font-size:clamp(18px,1.7vw,26px);border-left:5px solid var(--c);padding:6px 0 6px 18px;margin:0 0 .8em;color:#fff;opacity:.95}
+.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
+@media(max-width:800px){.cl-in{grid-template-columns:1fr;text-align:center}.cl-hero{max-height:40vh}.cl-b{justify-content:center}}
 </style>
 </head>
 <body>
@@ -289,15 +295,18 @@ const STAGES=[
 {id:'s5',n:8,title:'AX 목표를 쓰다 ②',sub:'코인 경매: 핵심 수행',time:['11:40','12:10'],badge:'Value Keeper',sec:'장 머리',off:true,
  story:'경매판에서 정한 팀의 결론 세 가지만 입력해 주세요.',mission:'공통동사 1개, 학생 행동 1문장, 대표 과제 1건',
  offList:['코인 10개로 우리 영역에서 꼭 지킬 동사에 걸어요','팀의 결론 세 가지를 정해 아래에 입력해요'],req:['verb','act','task'],draft:['act']},
-{id:'s6',n:9,title:'AX 평가를 쓰다 ①',sub:'팀 대표 과제',time:['13:10','13:35'],badge:'Rebuilder',sec:'4절 팀 대표 과제',
+{id:'s6',n:9,title:'AX 평가를 쓰다 ①',sub:'팀 대표 과제',time:['13:10','13:30'],badge:'Rebuilder',sec:'4절 팀 대표 과제',
  story:'쎄리가 초안을 써 드려요. 팀이 함께 읽고 고치면 끝이에요.',mission:'쎄리 초안 받기 → 팀이 고치기',
  req:['t1.name','t1.guide','t1.ev','t1.cond','t1.r3','t1.r2','t1.r1'],draft:['t1.name','t1.guide','t1.ev','t1.cond','t1.r3','t1.r2','t1.r1']},
-{id:'s10',n:10,title:'AX 평가를 쓰다 ②',sub:'6단계 가이드 초안',time:['13:35','14:00'],badge:'Editor',sec:'장 전체',long:1,
+{id:'s7',n:10,own:1,title:'AX 평가를 쓰다 ②',sub:'내 개인 평가 개정안',time:['13:30','13:45'],badge:'Author',sec:'부록 과목별 적용 사례',
+ story:'쎄리가 내 과목에 맞춘 초안을 써 드려요. 읽고 내 말로 고치면 개인 평가 개정안이 완성돼요.',mission:'쎄리 초안 받기 → 내 말로 고치기',
+ req:['mode','syl','guide','ai','crit','r3','r2','r1'],draft:['mode','syl','guide','ai','crit','r3','r2','r1']},
+{id:'s10',n:11,title:'AX 평가를 쓰다 ③',sub:'6단계 가이드 초안',time:['13:45','14:00'],badge:'Editor',sec:'장 전체',long:1,
  story:'쎄리가 오늘 입력한 모든 내용으로 6단계 가이드 초안을 자세히 써 드려요. 읽고 고치고 더 써 주세요. 저장 완료하면 웹진과 피치덱이 만들어져요.',mission:'쎄리 초안 받기 → 고치기 → 저장 완료',
  req:['g1','g2','g3','g4','g5','g6'],draft:['g1','g2','g3','g4','g5','g6']},
-{id:'s9',n:11,title:'AX 평가를 말하다',sub:'영역별 발표',time:['14:00','14:35'],badge:'Speaker',sec:'장 요약',
+{id:'s9',n:12,title:'AX 평가를 말하다',sub:'영역별 발표',time:['14:00','14:35'],badge:'Speaker',sec:'장 요약',
  story:'두 칸을 채우고 피치덱을 띄워 발표해 주세요.',mission:'적용 결과, 주의할 조건',req:['result','caution'],draft:['result','caution']},
-{id:'of',n:12,info:1,own:1,title:'초안 공개, 마무리',sub:'사진 촬영',time:['14:35','14:50'],badge:'Listener',sec:'',
+{id:'of',n:13,info:1,own:1,title:'초안 공개, 마무리',sub:'사진 촬영',time:['14:35','14:50'],badge:'Listener',sec:'',
  story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]}];
 const LAST=STAGES.length;
 const LUNCH_AFTER='s5';
@@ -547,7 +556,7 @@ async function seeriTry(){
   catch(e){if(!(e&&e.name==='AbortError'))out.innerHTML=`<p class="need">쎄리가 답하지 못했어요. 원인: ${esc((e&&e.message)||e)}</p>`}
 }
 function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT로 시작해요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요. 오늘 함께 찾을 것은 하나예요. 학생이 직접 해내야 하는 일은 무엇인가.',ow:'환영사를 들어요.',o2:'오늘 함께 만들 AX-EL 평가 가이드북을 소개해요.',o4:'AS-IS: 단국대 강의계획서에서 평가가 지금 어떻게 쓰이고 있는지 들어요.',o3:'To-BE: 학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.',of:'오늘 만든 초안을 함께 봐요. 수고 많으셨습니다. 마지막으로 사진을 찍어요!'}[S.id];
-  const extra=S.id==='of'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="zine" data-t="${st.team}">우리 영역 초안 보기</button><button class="ghost" data-act="zine" data-t="all">전체 초안 보기</button></div>`:'';
+  const extra=S.id==='of'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="zine" data-t="${st.team}">우리 영역 초안 보기</button><button class="ghost" data-act="zine" data-t="all">전체 초안 보기</button><button class="ghost" data-act="closing">클로징 화면 열기</button></div>`:'';
   return `<section class="card infoc"><p class="big">${esc(msg)}</p>${extra}<p class="note">이 시간에는 입력할 것이 없어요. 끝나면 아래 <b>미션 클리어</b>를 눌러 주세요.</p></section>`}
 function bodyHTML(S,d){
   if(S.info)return infoBody(S);
@@ -723,6 +732,7 @@ function render(){
   const app=$('#app');
   if(st.view==='title'){app.innerHTML=titleHTML();return}
   if(st.view==='pick'){app.innerHTML=pickHTML();return}
+  if(st.view==='closing'&&st.team){app.innerHTML=closingHTML();return}
   if(!IS_OP()&&(st.view==='fac'||st.view==='book'))st.view=st.team?'stage':'pick';
   const inner=st.view==='fac'?facHTML():st.view==='book'?bookHTML():stageHTML();
   app.innerHTML=`<div class="shell">${sideHTML()}${inner}</div><div class="shell-foot"><footer class="foot"><span>© 2026 Hyeyeong Kim. All rights reserved. <a href="mailto:hykim26@dankook.ac.kr">hykim26@dankook.ac.kr</a></span><span>단국대학교 교육혁신원</span></footer></div>`;
@@ -732,8 +742,17 @@ function render(){
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 const allDone=()=>!!st.team&&STAGES.every(x=>(cache[docId(st.team,x.id)]||{}).done);
 function heroCardHTML(){const t=st.team,d=DOM[t];return `<section class="herocard" style="--c:${d.color}"><img src="heroes/full-${t}.webp" alt=""><div><p class="hk">Mission Complete</p><h2><span>${esc(nm()||'')} 교수님은</span>단국 AX-EL 히어로</h2><p class="hs">${esc(d.code)} SQUAD | ${esc(d.name)}<br>오늘 학생이 직접 해내야 하는 일을 지켜 냈습니다.</p></div></section>`}
+function closingHTML(){const t=st.team,d=DOM[t],e=cache[did(t,'s4')]||{};
+  return `<section class="closing" style="--c:${d.color}"><div class="cl-in"><img class="cl-hero" src="heroes/full-${t}.webp" alt=""><div class="cl-txt">
+<p class="cl-k">Mission Complete | ${esc(d.code)} SQUAD</p><h1><span>${esc(nm()||'')} 교수님은</span>단국 AX-EL 히어로</h1>
+<p class="cl-m">막을 것인가, 허용할 것인가가 아니었습니다.<br>오늘 우리는 <b>학생이 직접 해내야 하는 일</b>을 찾아냈습니다.</p>
+${e.noai?`<p class="cl-q">“${esc(e.noai)}”</p>`:''}
+<p class="cl-s">이 기준이 내일의 강의실에서 학생의 진짜 실력을 지켜 낼 거예요. 함께해 주셔서 고맙습니다.</p>
+<div class="cl-b"><button class="btn big" data-act="save-today">오늘의 산출물 내 드라이브에 일괄 저장</button><button class="ghost big" data-act="zine" data-t="${t}">우리 영역 초안 보기</button><button class="ghost" data-act="stage">미션 화면으로</button></div></div></div>
+<footer class="cl-f">AX-EL Co-Define | 단국대학교 교육혁신원</footer></section>`}
 function celebrate(S){
   const fx=$('#fx');
+  if(S.id==='of'){st.view='closing';keepSt();render();scrollTo(0,0);return}
   if(S.n===LAST&&allDone()){fx.innerHTML=`<div class="in hero-in">${heroCardHTML()}<button class="btn big" data-act="fxclose">초안 보러 가기</button></div>`;fx.classList.add('on');fx.dataset.next=S.id;return}
   fx.innerHTML=`<div class="in"><p class="clear">Mission Clear</p><h2>0${S.n} ${esc(S.title)} 완료!</h2>
 <p>배지 <span class="badge">${esc(S.badge)}</span> | +100 XP<br><span class="note">DKU 평가 시스템 복구율 ${recovery()}%</span></p>
@@ -932,6 +951,8 @@ document.addEventListener('click',async e=>{
   else if(a==='pitch'){const t=b.dataset.t;window.__docvT=t;showDoc(pitchDoc(t),`${DOM[t].ch}장 피치덱`)}
   else if(a==='docv-save'){const {html,name}=window.__docv;const t=window.__docvT;saveDrive([{folder:[t&&t!=='all'?tFolder(t):'전체'],name,html,pdf:true}],name)}
   else if(a==='save-mine'){const t=st.team,r={o1:myOf(t,'s2'),o2:myOf(t,'s2'),o3:{},o7:myOf(t,'s7')};r.o1={...r.o1,name:r.o1.name||nm()};saveDrive([revItem(t,r)],'내 개정안')}
+  else if(a==='closing'){st.view='closing';render();scrollTo(0,0)}
+  else if(a==='save-today'){const t=st.team,items=[...teamItems(t)];const m2=myOf(t,'s2'),m7=myOf(t,'s7');if((m7.syl||'').trim())items.push(revItem(t,{o1:{...m2,name:m2.name||nm()},o2:m2,o3:{},o7:m7}));await saveDrive(items,'오늘의 산출물')}
   else if(a==='save-team'){saveDrive(teamItems(b.dataset.t),`${DOM[b.dataset.t].ch}장 초안과 피치덱`)}
   else if(a==='save-all'){const items=[{folder:['전체'],name:'AX-EL_초안_전체_웹진',html:zineDoc(ORDER),pdf:true},...ORDER.flatMap(t=>[...teamItems(t),...memberRows(t).filter(r=>(r.o7.syl||'').trim()).map(r=>revItem(t,r))])];
     for(let i=0;i<items.length;i+=8)await saveDrive(items.slice(i,i+8),`전체 산출물 ${Math.min(i+8,items.length)}/${items.length}`)}
