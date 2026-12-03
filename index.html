@@ -291,11 +291,11 @@ const STAGES=[{id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'AX-EL 평�
 {id:'o3',n:5,info:1,own:1,title:'미니특강 ③',sub:'To-BE, AX 시대 좋은 평가란?',time:['11:00','11:15'],badge:'Listener',sec:'',
  story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
 {id:'s5',n:6,title:'AX 목표를 쓰다 ①',sub:'동사 카드 활동',time:['11:15','11:45'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
- story:'평가 방식은 아직 정하지 않아요. 우리 영역에서 학생이 직접 해내야 하는 행동을 동사 카드로 골라 주세요.',mission:'학습목표 동사 1개',
- offList:['빨강 카드 4장은 빼고, 학생이 직접 해내야 하는 일을 보여 주는 후보 2장을 골라요(1장 이상은 우리 영역 동사)','후보 2장을 테이블에 두고, 코인을 나눠 들고 다른 팀 테이블을 돌며 걸어요. 우리 팀에는 못 걸어요. 개방, 보안은 아직 따지지 않아요','더 많이 받은 카드가 낙찰이에요. 다른 카드로 바꾸려면 이유를 한 문장으로 말하고, 아래에서 선택해요'],req:['verb'],draft:[]},
+ story:'카드를 펼쳐 놓고 팀이 함께 이야기해요. 평가 방식은 아직 정하지 않아요.',mission:'경매에 올릴 후보 동사 2개',
+ offList:['빨강 카드부터 봐요. 우리 강의계획서에 이런 목표가 익숙하지 않나요? 이 동사로는 학생이 무엇을 했는지 보일까요?','공통 카드와 우리 영역 카드를 넘기며 물어요. 이 행동을 AI가 대신하면 학생에게 무엇이 남나요?','우리 학생이 졸업 뒤에도 꼭 스스로 해내야 하는 일은 무엇인지, 각자 한 장씩 골라 이유를 말해요','대화에서 가장 많이 나온 카드 2장을 경매 후보로 정해요(1장 이상은 우리 영역 동사). 더 유력한 1장을 아래에서 선택해요'],req:['verb'],draft:[]},
 {id:'s4',n:7,title:'AX 목표를 쓰다 ②',sub:'NO AI 핵심 역량',time:['11:45','12:10'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
- story:'낙찰받은 동사로 우리 팀이 절대 양보할 수 없는 목표 하나를 문장으로 써 주세요.',mission:'No AI 핵심 역량 1개',
- offList:['낙찰받은 동사에 대상을 붙여 목표 문장을 만들어요. 예: 1차 사료를 직접 비교해 해석하다','AI에게 절대 맡길 수 없는 것 하나를 팀이 합의해요','그 한 가지를 아래에 입력해요'],req:['noai'],draft:['noai','noaiWhy']},
+ story:'코인 경매로 동사를 정하고, 우리 팀이 절대 양보할 수 없는 목표 하나를 문장으로 써 주세요.',mission:'No AI 핵심 역량 1개',
+ offList:['후보 2장을 테이블에 두고, 코인을 나눠 들고 다른 팀 테이블을 돌며 걸어요. 우리 팀에는 못 걸고, 한 카드에 2개 이상. 개방, 보안은 아직 따지지 않아요','더 많이 받은 카드가 낙찰이에요. 다른 카드로 바꾸려면 이유를 한 문장으로 말해요. 낙찰 카드가 ①에서 고른 동사와 다르면 ①로 돌아가 바꿔 주세요','낙찰받은 동사에 대상을 붙여 목표 문장을 만들어요. 예: 1차 사료를 직접 비교해 해석하다','AI에게 절대 맡길 수 없는 것 하나를 팀이 합의해요','그 한 가지를 아래에 입력해요'],req:['noai'],draft:['noai','noaiWhy']},
 {id:'s6',n:8,title:'AX 평가를 쓰다 ①',sub:'AX-EL RE:WRITE 시트',time:['13:10','13:30'],badge:'Rebuilder',sec:'01~05',
  story:'종이 시트에 먼저 함께 쓰고, 그대로 옮겨 적어 주세요. 막히면 쎄리에게 힌트나 초안을 받아요.',mission:'시트의 Q1~Q5를 옮겨 적기',
  req:['t1.q1','t1.goal','t1.name','t1.cond','t1.c1','t1.r3','t1.r2','t1.r1','t1.p1'],draft:['t1.q1','t1.goal','t1.name','t1.cond','t1.c1','t1.c2','t1.c3','t1.r3','t1.r2','t1.r1','t1.p1','t1.p2']},
@@ -574,7 +574,7 @@ ${ta('behavior','학생이 직접 해내야 하는 일',`예: ${EX[t]}`,2)}<p cl
 ${ta('noai','No AI 핵심 역량',`예: ${EX[t]}`,3)}${ta('noaiWhy','왜 양보할 수 없나요(선택)','예: 이 능력이 없으면 졸업 후 현장에서 AI 결과를 검증할 수 없어요',2)}</section>
 <details class="card"><summary><b>참고: 우리 영역 동사 카드 ${toList(t).length}장</b></summary><div class="chips" style="margin-top:10px">${toList(t).map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details>`;
   if(S.id==='s5'){const L=toList(t);
-    return `<section class="card"><h3>우리 영역의 학습목표 동사</h3><p class="sub">동사 카드 활동에서 팀이 고른 동사 하나를 선택해 주세요. 이 동사가 RE:WRITE 시트의 '학습목표 동사'가 돼요</p>
+    return `<section class="card"><h3>우리 영역의 학습목표 동사</h3><p class="sub">후보 2장 중 더 유력한 동사 하나를 선택해 주세요. 경매 결과가 다르면 나중에 바꿀 수 있어요. 이 동사가 RE:WRITE 시트의 '학습목표 동사'가 돼요</p>
 <label class="f"><span>학습목표 동사</span><select data-k="verb"><option value="">선택</option>${L.map(v=>`<option>${esc(v.n)}</option>`).join('')}</select></label>
 <details class="card" style="margin-top:10px"><summary><b>동사 카드 ${L.length}장 다시 보기</b></summary><div class="chips" style="margin-top:10px">${L.map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details></section>`}
   if(S.id==='s6'){const x=o.t1=o.t1||{};if(!x.q1&&(cache[did(t,'s4')]||{}).noai){x.q1=cache[did(t,'s4')].noai;if(x.sec===undefined&&x.open===undefined)x.sec=true;}
