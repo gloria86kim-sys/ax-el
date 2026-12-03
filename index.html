@@ -413,7 +413,7 @@ function pickHTML(){
 function sideHTML(){
   if(!st.team)return `<aside class="side"><div class="glass me"><div class="code">HQ</div><small>본부</small></div><div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button>':''}<button class="ghost s" data-act="home">처음으로</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
   const d=DOM[st.team];
-  return `<aside class="side"><div class="glass me"><div class="code" style="color:${d.color}">${d.code}</div><small>${esc(d.name)} 스쿼드${nm()?' | '+esc(nm())+' 교수님':''}</small><div id="xp">${xpInner(stats(st.team))}</div></div>
+  return `<aside class="side"><div class="glass me"><div class="code" style="color:${d.color}">${d.code}</div><small style="display:block;word-break:keep-all">${esc(d.name)} 스쿼드${nm()?'<br><b style="font-size:15px">'+esc(nm())+' 교수님</b>':''}</small><div id="xp">${xpInner(stats(st.team))}</div></div>
 <div class="glass mlwrap"><nav class="mlist" id="path" aria-label="미션 목록">${pathInner()}</nav>
 <div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button><span class="net" id="net">${esc(netMsg)}</span></div></div></aside>`;
 }
