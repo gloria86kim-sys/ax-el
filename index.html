@@ -884,7 +884,7 @@ function showDoc(html,name){const id='docv';const old=$('#'+id);if(old)old.remov
   const f=$('#'+id+' iframe');f.srcdoc=html;window.__docv={html,name}}
 
 /* ---------- 운영자 쇼 모드 ---------- */
-const OP_HASH='35f7a47bb12ec3f2d48a7f32f920c89240c1a1268255d0da3dda521bf45609f5';
+const OP_HASH='48533ec855a88035ca319c07d2adf13635e8839cddce7b14766166de9d7f81c3';
 async function sha(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 let SHOW={kind:'',i:0};
 function opPanel(){const old=$('#oppanel');if(old)old.remove();
