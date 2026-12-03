@@ -582,7 +582,7 @@ ${ta('noai','No AI 핵심 역량',`예: ${EX[t]}`,3)}${ta('noaiWhy','왜 양보�
     const q=(no,tag,txt,ex)=>`<div class="shq"><span class="shqn">${no}.</span>${tag?`<span class="shqt">[${tag}]</span>`:''}<b>${txt}</b>${ex?`<p class="shqe">${ex}</p>`:''}</div>`;
     return `${seeriBtn('RE:WRITE 시트 초안')}<section class="card sheet" style="--c:${d.color}">
 <div class="sh-top"><p class="sh-k">AX-EL RE:WRITE</p><h3>AX 시대, 평가 기준을 다시 쓰다</h3><span class="sh-badge">${esc(d.ch)}</span></div>
-<div class="sh-meta"><label><span>학습목표 동사</span><b>${esc(t5.verb||'AX 목표를 쓰다 ①에서 선택')}</b></label>${tx('t1.authors','공동 집필진','예: 홍길동, 김철수, 이영희')}</div>
+<div class="sh-meta"><label><span>학습목표 동사</span><b>${esc(t5.verb||'AX 목표를 쓰다 ①에서 선택')}</b></label>${tx('t1.authors','공동 집필진','예: 김단국, 이단비')}</div>
 ${q('Q1','','AI 시대에 우리 영역의 학생이 반드시 직접 할 수 있어야 하는 한 가지는?','예) 환자의 상태를 파악하고 어떤 조치가 필요한지 스스로 판단하는 것')}${ta('t1.q1','답','AX 목표를 쓰다 ②의 NO AI 핵심 역량이 들어와 있어요',2)}
 ${q('Q2','목표를 쓰다','우리 영역의 동사를 활용해, 학생이 수업을 마치면 무엇을 할 수 있어야 할까요?','예) 환자의 증상과 검사 결과를 바탕으로 우선적으로 필요한 간호 중재를 판단할 수 있다.')}${ta('t1.goal','답',t5.verb?`'${t5.verb}'를 넣어 ~할 수 있다로 써 주세요`:'~할 수 있다로 써 주세요',2)}
 ${q('Q3','평가를 쓰다','학생이 목표를 달성했는지 확인하려면 어떤 과제를 내면 좋을까요?','')}
