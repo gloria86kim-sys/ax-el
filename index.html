@@ -912,8 +912,8 @@ async function draft(){
     const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw new Error('parse');
     const norm=v=>Array.isArray(v)?v.map(x=>typeof x==='string'?(/^[-*]/.test(x.trim())?x.trim():'- '+x.trim()):JSON.stringify(x)).join('\n'):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,norm(x)])):(v==null?'':String(v)));
     const obj=flat(norm(JSON.parse(m[0])));lastDraft={};const clean=x=>String(x).replace(/\(.*$/,'').replace(/[\s"'`]/g,'').toLowerCase();const ent=Object.entries(obj).map(([x,v])=>[clean(x),v]);
-    S.draft.forEach(k=>{const kc=clean(k),tail=kc.split('.').pop(),lb=clean(labelOf(k));let v=obj[k];
-      if(!v||!String(v).trim()){const hit=ent.find(([x])=>x===kc)||ent.find(([x])=>x.endsWith('.'+tail)||x===tail)||ent.find(([x])=>lb&&(x===lb||x.includes(lb)));if(hit)v=hit[1]}
+    S.draft.forEach(k=>{const kc=clean(k),tail=kc.split('.').pop(),lb=clean(labelOf(k)),lb2=clean(KEYLABEL[k]||'');let v=obj[k];
+      if(!v||!String(v).trim()){const hit=ent.find(([x])=>x===kc)||ent.find(([x])=>x.endsWith('.'+tail)||x===tail)||ent.find(([x])=>lb&&(x===lb||x.includes(lb)))||ent.find(([x])=>lb2&&(x===lb2||x.includes(lb2)));if(hit)v=hit[1]}
       if(v&&String(v).trim())lastDraft[k]=String(v).trim()});
     const o=sd(),out=$('#ai-out');out.textContent='';const box=document.createElement('div');box.className='dp';
     Object.entries(lastDraft).forEach(([k,v])=>{const dv=document.createElement('div'),sm=document.createElement('small');sm.textContent=labelOf(k)+(String(getp(o,k)||'').trim()?' | 이미 입력됨(유지)':'');dv.append(sm,document.createTextNode(v));box.append(dv)});
