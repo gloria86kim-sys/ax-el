@@ -282,9 +282,7 @@ const QUIZ=[['원문 근거를 들어 작품을 해석한다','행동','학습�
 const LT={g:'확인 가능',y:'부분 확인',r:'확인 불가'};
 const AIOPT=['명시 없음','금지','제한 허용','허용+공개','필수 활용'];
 const EX={A:'처음 보는 구절에서 원문 근거를 직접 찾아 해석하다',B:'조건이 바뀌었을 때 해결안을 다시 판단하다',C:'추가 정보가 들어왔을 때 판단을 고치고 그 근거를 설명하다',D:'핵심 기법을 직접 수행하고 수정한 이유를 설명하다',E:'예상 밖의 학습자 반응에 맞춰 설명과 활동을 바꾸다'};
-const STAGES=[{id:'o1',n:1,info:1,own:1,title:'오프닝',sub:'THE BROKEN PORTRAIT',time:['10:00','10:10'],badge:'Listener',sec:'',
- story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
-{id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'AX-EL 평가 가이드북 소개',time:['10:15','10:30'],badge:'Listener',sec:'',
+const STAGES=[{id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'AX-EL 평가 가이드북 소개',time:['10:15','10:30'],badge:'Listener',sec:'',
  story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
 {id:'o4',n:3,info:1,own:1,title:'미니특강 ②',sub:'AS-IS, 단국대 강의계획서 분석',time:['10:30','10:40'],badge:'Listener',sec:'',
  story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
@@ -309,11 +307,11 @@ const STAGES=[{id:'o1',n:1,info:1,own:1,title:'오프닝',sub:'THE BROKEN PORTRA
  req:['g1','g2','g3','g4','g5','g6'],draft:['g1','g2','g3','g4','g5','g6']},
 {id:'s9',n:11,title:'AX 평가를 말하다',sub:'영역별 발표',time:['14:00','14:35'],badge:'Speaker',sec:'장 요약',
  story:'두 칸을 채우고 피치덱을 띄워 발표해 주세요.',mission:'적용 결과, 주의할 조건',req:['result','caution'],draft:['result','caution']}];
-const LAST=STAGES.length;
+STAGES.forEach((x,i)=>x.n=i+1);const LAST=STAGES.length;
 const LUNCH_AFTER='';
 const RANKS=[[0,'신입 요원'],[300,'현장 요원'],[700,'증거 분석가'],[1200,'평가 설계자'],[1800,'마스터 리부터']];
 /* ---------- state & storage ---------- */
-const st={view:'title',team:null,stage:'o1',me:'',bookSel:'all'};
+const st={view:'title',team:null,stage:'o2',me:'',bookSel:'all'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('eq-st')||'{}'))}catch(e){}
 if(st.view!=='title')st.view='title';
 if(/^#(m2|s2)$/.test(location.hash)&&st.team){st.view='stage';st.stage='s2'}
@@ -738,7 +736,7 @@ ${ORDER.map(t=>{const s=stats(t),s5=cache[did(t,'s5')]||{},dr=(cache[did(t,'draf
 <section class="card"><h3>전체 경매판</h3><div class="bars">${barsHTML(it)}</div></section></main>`;
 }
 function render(){
-  if(!STAGES.find(x=>x.id===st.stage))st.stage='o1';
+  if(!STAGES.find(x=>x.id===st.stage))st.stage=STAGES[0].id;
   const app=$('#app');
   if(st.view==='title'){app.innerHTML=titleHTML();return}
   if(st.view==='pick'){app.innerHTML=pickHTML();return}
