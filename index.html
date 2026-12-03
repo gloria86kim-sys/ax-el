@@ -239,7 +239,9 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .cl-in{display:grid;grid-template-columns:minmax(220px,36vw) 1fr;gap:4vw;align-items:center;max-width:1400px;margin:0 auto;width:100%}.cl-hero{width:100%;max-height:78vh;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
 .cl-k{font-family:'Instrument Serif';font-style:italic;color:#ffc400;font-size:clamp(20px,2vw,30px);margin:0}.closing h1{font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:clamp(44px,6.2vw,104px);line-height:1.02;margin:.15em 0 .3em;letter-spacing:-.02em}.closing h1 span{display:block;font-size:.42em;color:#bcd3ff;margin-bottom:.2em}
 .closing h1 i,.cl-m i,.cl-s i{font-style:normal;display:inline-block}.cl-m{font-size:clamp(22px,2.3vw,36px);line-height:1.45;margin:0 0 .3em;word-break:keep-all}.cl-m+.cl-m{margin-bottom:.7em}.cl-q{word-break:keep-all}.cl-m b{color:#ffc400}.cl-q{font-family:'Freesentation','Noto Sans KR';font-weight:700;font-size:clamp(18px,1.7vw,26px);border-left:5px solid var(--c);padding:6px 0 6px 18px;margin:0 0 .8em;color:#fff;opacity:.95}
-.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 .2em;word-break:keep-all}.cl-s+.cl-s{margin-bottom:1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.qlist{margin:6px 0 0;padding-left:1.2em;line-height:1.7;word-break:keep-all}.qlist li{margin:2px 0}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
+.cl-s{font-size:clamp(16px,1.3vw,20px);opacity:.8;margin:0 0 .2em;word-break:keep-all}.cl-s+.cl-s{margin-bottom:1.6em}.cl-b{display:flex;gap:10px;flex-wrap:wrap}.cl-b .ghost{color:#fff;border-color:#ffffff99;background:transparent}.oppanel{position:fixed;inset:0;z-index:90;background:#0d1030cc;display:flex;align-items:center;justify-content:center;padding:20px}.op-in{background:#fff;color:var(--ink);border-radius:22px;padding:28px 32px;width:min(760px,96vw);max-height:92vh;overflow:auto}.op-in h2{margin:2px 0 14px;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:32px}.op-in h3{margin:10px 0 2px}.op-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}.op-t{border:0;border-radius:16px;background:var(--c);color:#fff;padding:16px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}.op-t b{font-family:'Instrument Serif';font-style:italic;font-size:40px;line-height:1}.op-t span{font-weight:900}.op-t small{font-size:12px;opacity:.9;word-break:keep-all;text-align:center}.op-t:hover{transform:translateY(-2px)}
+.showv{position:fixed;inset:0;z-index:95;background:#0d1030;display:flex;flex-direction:column}.showv iframe{flex:1;border:0;width:100%;background:#fff}.show-nav{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;background:#0d1030;color:#fff;font-weight:700}.show-nav button{border:1px solid #ffffff66;background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font:inherit;cursor:pointer}.show-nav button[disabled]{opacity:.3}.show-nav span{min-width:260px;text-align:center}
+.qlist{margin:6px 0 0;padding-left:1.2em;line-height:1.7;word-break:keep-all}.qlist li{margin:2px 0}.cl-f{text-align:center;opacity:.5;font-size:13px;margin-top:4vh}
 @media(max-width:800px){.cl-in{grid-template-columns:1fr;text-align:center}.cl-hero{max-height:40vh}.cl-b{justify-content:center}}
 .sheet{border:3px solid #1b1f3b}.sh-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.sh-k{background:#1b1f3b;color:#7ee0c3;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:22px;padding:4px 14px;margin:0}.sh-top h3{margin:0;font-family:'Freesentation','Noto Sans KR';font-weight:900;font-size:24px;flex:1}
 .sh-badge{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0002;display:grid;place-items:center;font-family:'Freesentation';font-weight:900;font-size:30px;color:var(--c)}
@@ -415,7 +417,7 @@ function sideHTML(){
   const d=DOM[st.team];
   return `<aside class="side"><div class="glass me"><div class="code" style="color:${d.color}">${d.code}</div><small style="display:block;word-break:keep-all">${esc(d.name)} 스쿼드${nm()?'<br><b style="font-size:15px">'+esc(nm())+' 교수님</b>':''}</small><div id="xp">${xpInner(stats(st.team))}</div></div>
 <div class="glass mlwrap"><nav class="mlist" id="path" aria-label="미션 목록">${pathInner()}</nav>
-<div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button><span class="net" id="net">${esc(netMsg)}</span></div></div></aside>`;
+<div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button><button class="ghost s" data-act="opmode">운영자 모드</button><span class="net" id="net">${esc(netMsg)}</span></div></div></aside>`;
 }
 const xpInner=s=>`<div class="xp-l"><span><b>${esc(s.rank)}</b></span><span>${s.xp} XP</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
 function pathInner(){
@@ -880,6 +882,23 @@ function pitchDoc(t){const P=teamPack(t),d=P.d,g=P.gd,b=ABS();
 function showDoc(html,name){const id='docv';const old=$('#'+id);if(old)old.remove();
   document.body.insertAdjacentHTML('beforeend',`<div id="${id}" class="docv"><div class="docv-bar"><b>${esc(name)}</b><span>${SAVE_URL()?'<button class="ghost s" data-act="docv-save">드라이브에 저장</button>':''}<button class="ghost s" data-act="docv-dl">HTML 내려받기</button><button class="ghost s" data-act="docv-print">인쇄, PDF</button><button class="ghost s" data-act="docv-full">전체 화면</button><button class="btn s" data-act="docv-x">닫기</button></span></div><iframe title="${esc(name)}"></iframe></div>`);
   const f=$('#'+id+' iframe');f.srcdoc=html;window.__docv={html,name}}
+
+/* ---------- 운영자 쇼 모드 ---------- */
+const OP_HASH='35f7a47bb12ec3f2d48a7f32f920c89240c1a1268255d0da3dda521bf45609f5';
+async function sha(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+let SHOW={kind:'',i:0};
+function opPanel(){const old=$('#oppanel');if(old)old.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div id="oppanel" class="oppanel"><div class="op-in"><p class="kick2">OPERATOR</p><h2>운영자 모드</h2>
+<h3>1. 발표 세션</h3><p class="sub">A부터 E까지 피치덱을 순서대로 띄워요. 키보드 ← → 로 넘기고 Esc로 닫아요</p><button class="btn big" data-act="show-pitch" data-i="0">피치덱 발표 시작 →</button>
+<h3 style="margin-top:22px">2. 영역별 초안 쇼</h3><p class="sub">클릭하면 그 영역 초안을 화면 가득 띄워요</p><div class="op-grid">${ORDER.map((t,i)=>`<button class="op-t" style="--c:${DOM[t].color}" data-act="show-zine" data-i="${i}"><b>${t}</b><span>${esc(DOM[t].code)}</span><small>${esc(DOM[t].name)}</small></button>`).join('')}</div>
+<div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost s" data-act="fac">본부 관제실</button><button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="op-off">운영자 모드 끄기</button><button class="ghost s" data-act="op-close">닫기</button></div></div></div>`)}
+function showRender(){const old=$('#showv');if(old)old.remove();const t=ORDER[SHOW.i],pitch=SHOW.kind==='pitch';
+  const html=pitch?pitchDoc(t):zineDoc([t]);
+  document.body.insertAdjacentHTML('beforeend',`<div id="showv" class="showv"><iframe title="show"></iframe><div class="show-nav"><button data-act="show-prev" ${SHOW.i?'':'disabled'}>←</button><span>${pitch?'피치덱':'초안'} | ${t}. ${esc(DOM[t].name)} (${SHOW.i+1}/${ORDER.length})</span><button data-act="show-next" ${SHOW.i<ORDER.length-1?'':'disabled'}>→</button><button data-act="show-fs">전체 화면</button><button data-act="show-close">닫기 Esc</button></div></div>`);
+  const f=$('#showv iframe');f.onload=()=>{try{f.contentWindow.addEventListener('keydown',e=>document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key})))}catch(e){}};f.srcdoc=html}
+function showGo(d){const n=SHOW.i+d;if(n<0||n>=ORDER.length)return;SHOW.i=n;showRender()}
+function showClose(){const v=$('#showv');if(v)v.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+document.addEventListener('keydown',e=>{if(!$('#showv'))return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault&&e.preventDefault();showGo(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showGo(-1)}else if(e.key==='Escape')showClose()});
 /* ---------- AI ---------- */
 let aiCtl=null,lastDraft=null,genRunning=false;
 function ctx(t){const d=DOM[t];return `[워크숍] AX-EL Co-Define 「AX 시대, 평가를 다시 쓰다」. 단국대 교수 15명이 5개 학문영역 팀(팀당 3명)으로 나뉘어, 영역별 AX 평가 가이드북 장의 1~4절(기존 평가 진단, 학습목표와 확인할 증거, 개방평가와 보안평가 선택, 대표 평가 재설계 2선)을 워크숍에서 작성하고, 5~6절과 공통 부분은 2차 서면자문으로 완성함.
@@ -983,6 +1002,13 @@ document.addEventListener('click',async e=>{
   else if(a==='docv-save'){const {html,name}=window.__docv;const t=window.__docvT;saveDrive([{folder:[t&&t!=='all'?tFolder(t):'전체'],name,html,pdf:true}],name)}
   else if(a==='save-mine'){const t=st.team,r={o1:myOf(t,'s2'),o2:myOf(t,'s2'),o3:{},o7:myOf(t,'s7')};r.o1={...r.o1,name:r.o1.name||nm()};saveDrive([revItem(t,r)],'내 개정안')}
   else if(a==='closing'){st.view='closing';render();scrollTo(0,0)}
+  else if(a==='opmode'){if(IS_OP()){opPanel();return}const pw=prompt('운영자 비밀번호를 입력해 주세요');if(!pw)return;if(await sha(pw.trim())===OP_HASH){localStorage.setItem('eq-op','1');render();opPanel()}else toast('비밀번호가 맞지 않아요')}
+  else if(a==='op-close'){const p=$('#oppanel');if(p)p.remove()}
+  else if(a==='op-off'){localStorage.removeItem('eq-op');const p=$('#oppanel');if(p)p.remove();render();toast('운영자 모드를 껐어요')}
+  else if(a==='show-pitch'||a==='show-zine'){SHOW={kind:a==='show-pitch'?'pitch':'zine',i:+b.dataset.i||0};const p=$('#oppanel');if(p)p.remove();showRender()}
+  else if(a==='show-prev')showGo(-1);else if(a==='show-next')showGo(1);
+  else if(a==='show-close')showClose();
+  else if(a==='show-fs'){const v=$('#showv');if(v&&v.requestFullscreen)v.requestFullscreen().catch(()=>{})}
   else if(a==='save-today'){const t=st.team,items=[...teamItems(t)];const m2=myOf(t,'s2'),m7=myOf(t,'s7');if((m7.syl||'').trim())items.push(revItem(t,{o1:{...m2,name:m2.name||nm()},o2:m2,o3:{},o7:m7}));const heads=[],bodies=[];items.forEach(it=>{const h=it.html||'';const hd=(h.match(/<head[^>]*>([\s\S]*?)<\/head>/i)||[])[1]||'';const bd=(h.match(/<body[^>]*>([\s\S]*?)<\/body>/i)||[])[1]||h;heads.push(hd.replace(/<title>[\s\S]*?<\/title>/i,''));bodies.push(`<section style="page-break-after:always">${bd}</section>`)});
     const fn=`AX-EL_오늘의 산출물_${DOM[t].code}_${nm()||'교수'}.html`;
     const all=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(fn)}</title>${[...new Set(heads)].join('')}</head><body>${bodies.join('')}</body></html>`;
