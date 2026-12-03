@@ -80,7 +80,7 @@ body.still .ticker div,body.still .float,body.still .spin{animation:none}
 .chipc i{width:9px;height:9px;border-radius:50%}
 /* app shell */
 .shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;max-width:1300px;margin:0 auto;padding:18px max(3vw,14px) 40px}
-.side{position:sticky;top:16px;align-self:start;display:grid;gap:14px}
+.side{align-self:stretch;display:flex;flex-direction:column;gap:18px}.side .mlwrap{flex:1;display:flex;flex-direction:column}.mlwrap .sidelinks{margin-top:auto;padding:4px 12px 14px}
 .me{padding:16px}.me .code{font-family:'Instrument Serif';font-style:italic;font-size:34px;line-height:1}.me small{display:block;color:var(--mut);font-size:13px}
 .xp-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:10px 0 4px}.xp-l b{color:var(--vio2)}
 .bar{height:8px;border-radius:99px;background:#ffffff99;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--vio),var(--pink));transition:width .5s}
@@ -92,7 +92,7 @@ body.still .ticker div,body.still .float,body.still .spin{animation:none}
 .sidelinks{display:grid;gap:6px}
 .net{font-size:12px;color:var(--mut);padding-left:6px}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;grid-template-columns:1fr}.mlist{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.sidelinks{grid-auto-flow:column;overflow-x:auto}}
-.main{display:grid;gap:18px;align-content:start}
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}.main>:last-child{margin-top:auto}
 .recover{display:flex;align-items:center;gap:14px;padding:12px 18px}
 .recover .pct{font-family:'Instrument Serif';font-style:italic;font-size:34px;line-height:1}.recover .bar{flex:1;height:10px}
 .brief{padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px}
@@ -214,10 +214,10 @@ body.still .alert,body.still .blink{animation:none}@media(prefers-reduced-motion
 .mrank details p{margin:0 12px 8px 44px;font-size:13.5px;word-break:keep-all}.mrank .tipm b{color:#b4500f}.mrank details p b{margin-right:4px}
 .conv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.conv button{border:1.5px solid #9cc0ea;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}.conv button.on{background:#005eb7;color:#fff;border-color:#005eb7}
 .rvneed{background:#fff6ec;border:1px solid #f6d3ad;border-radius:12px;padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vw{color:#b4500f;font-size:13.5px;margin:-4px 0 10px}.vw:empty{display:none}tr.rr td{background:#fff5f6}
-.league{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}.lg{position:relative;display:flex;align-items:flex-end;gap:8px;background:#fff;border:2px solid #e3e8f2;border-radius:18px;padding:8px 10px 10px;overflow:hidden}.lg.me{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
-.lg img{width:64px;height:92px;object-fit:cover;object-position:top;flex:none}.lgt{flex:1;min-width:0}.lgt b{display:block;color:var(--c);font-family:'Freesentation','Noto Sans KR';font-size:16px}.lgt small{display:block;font-size:11px;color:#6b7387;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lxp{display:block;font-weight:900;font-size:20px;margin:2px 0 4px}.lg .bar{height:6px}.lg .bar i{background:var(--c)}
+.league{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0}.league .lg{height:var(--toph,150px)}.side>.me{height:var(--toph,150px);box-sizing:border-box;overflow:hidden}.lg{position:relative;display:flex;align-items:flex-end;gap:8px;background:#fff;border:2px solid #e3e8f2;border-radius:18px;padding:8px 10px 10px;overflow:hidden}.lg.me{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
+.lg img{width:72px;height:118px;object-fit:cover;object-position:top;flex:none}.lgt{flex:1;min-width:0}.lgt b{display:block;color:var(--c);font-family:'Freesentation','Noto Sans KR';font-size:16px}.lgt small{display:block;font-size:11px;color:#6b7387;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lxp{display:block;font-weight:900;font-size:20px;margin:2px 0 4px}.lg .bar{height:6px}.lg .bar i{background:var(--c)}
 .crown{position:absolute;top:6px;right:8px;background:#ffc400;color:#1b1f3b;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px}
-@media(max-width:900px){.league{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.lg img{width:44px;height:64px}}
+@media(max-width:900px){.side>.me,.league .lg{height:auto}.league{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.lg img{width:44px;height:64px}}
 .lunch{font-size:12px;color:#8a93a6;text-align:center;padding:4px 0;border-top:1px dashed #d6dbe6;border-bottom:1px dashed #d6dbe6;margin:4px 0}
 .seeri-cta{display:flex;align-items:center;gap:14px;background:#eef5ff;border:2px solid #9cc0ea;border-radius:20px;padding:12px 16px;margin:0 0 16px}.seeri-cta img{width:56px;height:80px;object-fit:cover;object-position:top}.seeri-cta div{flex:1}.seeri-cta b{display:block;font-size:17px}.seeri-cta small{color:#4a5468}
 .bubble{position:relative;display:inline-block;background:#fff;border:1.5px solid #005eb7;color:#005eb7;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}.bubble:before{content:'';position:absolute;left:-7px;top:50%;margin-top:-5px;border:5px solid transparent;border-right-color:#005eb7;border-left:0}
@@ -405,8 +405,8 @@ function sideHTML(){
   if(!st.team)return `<aside class="side"><div class="glass me"><div class="code">HQ</div><small>본부</small></div><div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button>':''}<button class="ghost s" data-act="home">처음으로</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
   const d=DOM[st.team];
   return `<aside class="side"><div class="glass me"><div class="code" style="color:${d.color}">${d.code}</div><small>${esc(d.name)} 스쿼드${nm()?' | '+esc(nm())+' 교수님':''}</small><div id="xp">${xpInner(stats(st.team))}</div></div>
-<nav class="glass mlist" id="path" aria-label="미션 목록">${pathInner()}</nav>
-<div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button></div><span class="net" id="net">${esc(netMsg)}</span></aside>`;
+<div class="glass mlwrap"><nav class="mlist" id="path" aria-label="미션 목록">${pathInner()}</nav>
+<div class="sidelinks">${IS_OP()?'<button class="ghost s" data-act="book">가이드북 랩</button><button class="ghost s" data-act="fac">본부 관제실</button>':''}<button class="ghost s" data-act="pick">스쿼드 변경</button><span class="net" id="net">${esc(netMsg)}</span></div></div></aside>`;
 }
 const xpInner=s=>`<div class="xp-l"><span><b>${esc(s.rank)}</b></span><span>${s.xp} XP</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
 function pathInner(){
