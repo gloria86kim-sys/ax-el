@@ -271,33 +271,34 @@ const LT={g:'확인 가능',y:'부분 확인',r:'확인 불가'};
 const AIOPT=['명시 없음','금지','제한 허용','허용+공개','필수 활용'];
 const EX={A:'처음 보는 구절에서 원문 근거를 직접 찾아 해석하다',B:'조건이 바뀌었을 때 해결안을 다시 판단하다',C:'추가 정보가 들어왔을 때 판단을 고치고 그 근거를 설명하다',D:'핵심 기법을 직접 수행하고 수정한 이유를 설명하다',E:'예상 밖의 학습자 반응에 맞춰 설명과 활동을 바꾸다'};
 const STAGES=[
-{id:'o1',n:1,info:1,own:1,title:'오프닝',sub:'THE BROKEN PORTRAIT',time:['10:00','10:15'],badge:'Starter',sec:'',
- story:'중앙 화면의 안내에 따라 함께 해요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
-{id:'o2',n:2,info:1,own:1,title:'미니특강 ①',sub:'단국대 강의계획서 분석',time:['10:15','10:30'],badge:'Listener',sec:'',
- story:'편하게 들어 주세요. 다음 시간에 내 강의계획서를 진단해요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
-{id:'s2',n:3,own:1,title:'개인 진단',sub:'내 수업의 현재를 쓰다',time:['10:30','10:55'],badge:'Scanner',sec:'1절 기존 평가 진단',
+{id:'o1',n:1,info:1,own:1,title:'오프닝',sub:'THE BROKEN PORTRAIT',time:['10:00','10:10'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
+{id:'ow',n:2,info:1,own:1,title:'환영사',sub:'',time:['10:10','10:15'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
+{id:'o2',n:3,info:1,own:1,title:'미니특강 ①',sub:'AX-EL 평가 가이드북 소개',time:['10:15','10:30'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
+{id:'o4',n:4,info:1,own:1,title:'미니특강 ②',sub:'AS-IS, 단국대 강의계획서 분석',time:['10:30','10:40'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
+{id:'s2',n:5,own:1,title:'내 수업의 현재를 쓰다',sub:'개인 활동',time:['10:40','11:00'],badge:'Scanner',sec:'1절 기존 평가 진단',
  story:'진단을 받고, 쎄리에게 내 과제를 맡겨 본 뒤, 학생이 직접 해내야 하는 일을 적어 주세요.',mission:'진단 → 쎄리에게 요청하기 → 학생이 직접 해내야 하는 일',req:['course','item','behavior'],draft:['behavior']},
-{id:'o3',n:4,info:1,own:1,title:'미니특강 ②',sub:'AX 시대 좋은 평가란?',time:['10:55','11:10'],badge:'Listener',sec:'',
- story:'편하게 들어 주세요. 다음 시간에 동사 카드를 심의해요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
-{id:'s4',n:5,title:'핵심 역량을 정하다',sub:'동사 카드',time:['11:10','11:35'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
+{id:'o3',n:6,info:1,own:1,title:'미니특강 ③',sub:'To-BE, AX 시대 좋은 평가란?',time:['11:00','11:15'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]},
+{id:'s4',n:7,title:'AX 목표를 쓰다 ①',sub:'동사 카드: NO AI 핵심 역량',time:['11:15','11:40'],badge:'Card Alchemist',sec:'01 GOAL',off:true,
  story:'동사 카드를 보며 개방평가와 보안평가로 나눠 보고, 팀이 합의한 단 하나를 입력해 주세요.',mission:'No AI 핵심 역량 1개',
  offList:['동사 카드를 펼쳐 개방평가로 확인할 동사, 보안평가로 확인할 동사로 나눠요','보안평가 쪽에서 AI에게 절대 맡길 수 없는 것 하나를 팀이 합의해요','그 한 가지를 아래에 입력해요'],req:['noai'],draft:['noai','noaiWhy']},
-{id:'s5',n:6,title:'핵심 수행을 쓰다',sub:'코인 경매',time:['11:35','12:00'],badge:'Value Keeper',sec:'장 머리',off:true,
+{id:'s5',n:8,title:'AX 목표를 쓰다 ②',sub:'코인 경매: 핵심 수행',time:['11:40','12:10'],badge:'Value Keeper',sec:'장 머리',off:true,
  story:'경매판에서 정한 팀의 결론 세 가지만 입력해 주세요.',mission:'공통동사 1개, 학생 행동 1문장, 대표 과제 1건',
  offList:['코인 10개로 우리 영역에서 꼭 지킬 동사에 걸어요','팀의 결론 세 가지를 정해 아래에 입력해요'],req:['verb','act','task'],draft:['act']},
-{id:'s6',n:7,title:'팀 재설계',sub:'한 과제를 함께 다시 쓰다',time:['13:00','13:45'],badge:'Rebuilder',sec:'4절 팀 대표 과제',
+{id:'s6',n:9,title:'AX 평가를 쓰다 ①',sub:'팀 대표 과제',time:['13:10','13:35'],badge:'Rebuilder',sec:'4절 팀 대표 과제',
  story:'쎄리가 초안을 써 드려요. 팀이 함께 읽고 고치면 끝이에요.',mission:'쎄리 초안 받기 → 팀이 고치기',
  req:['t1.name','t1.guide','t1.ev','t1.cond','t1.r3','t1.r2','t1.r1'],draft:['t1.name','t1.guide','t1.ev','t1.cond','t1.r3','t1.r2','t1.r1']},
-{id:'s7',n:8,own:1,title:'개인 재설계',sub:'내 강의계획서를 다시 쓰다',time:['13:45','14:25'],badge:'Author',sec:'4절 과목별 적용 사례',
- story:'쎄리가 내 과목에 맞춘 초안을 써 드려요. 읽고 내 말로 고치면 개인 개정안이 완성돼요.',mission:'쎄리 초안 받기 → 내 말로 고치기',
- req:['mode','syl','guide','ai','crit','r3','r2','r1'],draft:['mode','syl','guide','ai','crit','r3','r2','r1']},
-{id:'s8',n:9,title:'세 과목 비교',sub:'우리 영역의 기준을 뽑다',time:['14:25','14:35'],badge:'Analyst',sec:'장 머리 | 3절',
- story:'세 분의 개정안이 나란히 보여요. 같은 점 하나, 다른 점 하나만 적어 주세요.',mission:'공통 원칙 1개, 달라지는 조건 1개',req:['prin','vary'],draft:['prin','vary']},
-{id:'s9',n:10,title:'발표',sub:'우리의 기준을 쓰다',time:['14:35','14:50'],badge:'Speaker',sec:'장 요약',
- story:'팀당 3분이에요. 두 칸을 채우고 발표 화면을 띄워 주세요.',mission:'적용 결과, 주의할 조건',req:['result','caution'],draft:['result','caution']},
-{id:'s10',n:11,title:'가이드 초안 완성',sub:'AX-EL ASSESSMENT DESIGN FRAMEWORK',time:['14:50','15:00'],badge:'Editor',sec:'장 전체',long:1,
+{id:'s10',n:10,title:'AX 평가를 쓰다 ②',sub:'6단계 가이드 초안',time:['13:35','14:00'],badge:'Editor',sec:'장 전체',long:1,
  story:'쎄리가 오늘 입력한 모든 내용으로 6단계 가이드 초안을 자세히 써 드려요. 읽고 고치고 더 써 주세요. 저장 완료하면 웹진과 피치덱이 만들어져요.',mission:'쎄리 초안 받기 → 고치기 → 저장 완료',
- req:['g1','g2','g3','g4','g5','g6'],draft:['g1','g2','g3','g4','g5','g6']}];
+ req:['g1','g2','g3','g4','g5','g6'],draft:['g1','g2','g3','g4','g5','g6']},
+{id:'s9',n:11,title:'AX 평가를 말하다',sub:'영역별 발표',time:['14:00','14:35'],badge:'Speaker',sec:'장 요약',
+ story:'두 칸을 채우고 피치덱을 띄워 발표해 주세요.',mission:'적용 결과, 주의할 조건',req:['result','caution'],draft:['result','caution']},
+{id:'of',n:12,info:1,own:1,title:'초안 공개, 마무리',sub:'사진 촬영',time:['14:35','14:50'],badge:'Listener',sec:'',
+ story:'편하게 함께해 주세요. 입력할 것은 없어요.',mission:'끝나면 아래 버튼을 눌러 주세요',req:[],draft:[]}];
 const LAST=STAGES.length;
 const LUNCH_AFTER='s5';
 const RANKS=[[0,'신입 요원'],[300,'현장 요원'],[700,'증거 분석가'],[1200,'평가 설계자'],[1800,'마스터 리부터']];
@@ -411,7 +412,7 @@ function sideHTML(){
 const xpInner=s=>`<div class="xp-l"><span><b>${esc(s.rank)}</b></span><span>${s.xp} XP</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
 function pathInner(){
   return STAGES.map(x=>{const o=cache[docId(st.team,x.id)]||{};
-  return `<button class="${o.done?'done':''} ${x.info?'info':''} ${st.stage===x.id&&st.view==='stage'?'cur':''}" data-act="go" data-s="${x.id}"><span class="n">${o.done?'✓':String(x.n).padStart(2,'0')}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>${x.id===LUNCH_AFTER?'<div class="lunch">12:00 점심</div>':''}`}).join('');
+  return `<button class="${o.done?'done':''} ${x.info?'info':''} ${st.stage===x.id&&st.view==='stage'?'cur':''}" data-act="go" data-s="${x.id}"><span class="n">${o.done?'✓':String(x.n).padStart(2,'0')}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></button>${x.id===LUNCH_AFTER?'<div class="lunch">12:10 점심</div>':''}`}).join('');
 }
 function recoverHTML(){return `<div class="league" id="recover">${recoverInner()}</div>`}
 const recoverInner=()=>{const sc=ORDER.map(t=>({t,s:stats(t)}));const top=Math.max(...sc.map(x=>x.s.xp));
@@ -545,8 +546,9 @@ async function seeriTry(){
     const sec=Math.max(1,Math.round((Date.now()-t0)/1000));o.seeri=r.text.trim();o.seeriSec=sec;save(docId(st.team,'s2'),200);out.innerHTML=seeriOutHTML(o.seeri,sec)}
   catch(e){if(!(e&&e.name==='AbortError'))out.innerHTML=`<p class="need">쎄리가 답하지 못했어요. 원인: ${esc((e&&e.message)||e)}</p>`}
 }
-function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT 시간이에요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요. 오늘 우리가 함께 찾을 것은 하나예요. 학생이 직접 해내야 하는 일은 무엇인가.',o2:'단국대 강의계획서에서 평가가 어떻게 쓰이는지 들어요.',o3:'학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.'}[S.id];
-  return `<section class="card infoc"><p class="big">${esc(msg)}</p><p class="note">이 시간에는 입력할 것이 없어요. 끝나면 아래 <b>미션 클리어</b>를 눌러 주세요.</p></section>`}
+function infoBody(S){const msg={o1:'THE BROKEN PORTRAIT로 시작해요. 중앙 화면의 QR로 들어가 자화상을 그려 주세요. 오늘 함께 찾을 것은 하나예요. 학생이 직접 해내야 하는 일은 무엇인가.',ow:'환영사를 들어요.',o2:'오늘 함께 만들 AX-EL 평가 가이드북을 소개해요.',o4:'AS-IS: 단국대 강의계획서에서 평가가 지금 어떻게 쓰이고 있는지 들어요.',o3:'To-BE: 학생이 직접 보여 주는 행동, 그 행동을 확인하는 증거, AI 시대의 개방평가와 보안평가를 들어요.',of:'오늘 만든 초안을 함께 봐요. 수고 많으셨습니다. 마지막으로 사진을 찍어요!'}[S.id];
+  const extra=S.id==='of'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="zine" data-t="${st.team}">우리 영역 초안 보기</button><button class="ghost" data-act="zine" data-t="all">전체 초안 보기</button></div>`:'';
+  return `<section class="card infoc"><p class="big">${esc(msg)}</p>${extra}<p class="note">이 시간에는 입력할 것이 없어요. 끝나면 아래 <b>미션 클리어</b>를 눌러 주세요.</p></section>`}
 function bodyHTML(S,d){
   if(S.info)return infoBody(S);
   const o=sd(),t=st.team,m1=myOf(t,'s2'),m2=m1,m3={},t5=cache[did(t,'s5')]||{},t8=cache[did(t,'s8')]||{};
@@ -564,13 +566,10 @@ ${ta('behavior','학생이 직접 해내야 하는 일',`예: ${EX[t]}`,2)}<p cl
 ${ta('noai','No AI 핵심 역량',`예: ${EX[t]}`,3)}${ta('noaiWhy','왜 양보할 수 없나요(선택)','예: 이 능력이 없으면 졸업 후 현장에서 AI 결과를 검증할 수 없어요',2)}</section>
 <details class="card"><summary><b>참고: 우리 영역 동사 카드 ${toList(t).length}장</b></summary><div class="chips" style="margin-top:10px">${toList(t).map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div></details>`;
   if(S.id==='s5'){const L=verbList(t);
-    return `<div class="grid2"><section class="card"><h3>우리 팀 후보와 득표</h3><p class="sub">경매판에서 받은 코인 수를 입력해요</p>
-${[0,1].map(i=>`<div class="cand"><input data-k="cands.${i}.t" placeholder="후보 동사 ${i+1}"><input type="number" min="0" inputmode="numeric" data-k="cands.${i}.tok" placeholder="코인"></div>`).join('')}</section>
-<section class="card"><h3>전체 경매판</h3><p class="sub">다섯 스쿼드의 코인이 실시간으로 모여요</p><div class="bars" id="allbars"></div></section></div>
-<section class="card" style="margin-top:16px"><h3>팀의 결론</h3>
+    return `<section class="card"><h3>팀의 결론</h3>
 <label class="f"><span>팀 공통동사 1개</span><select data-k="verb"><option value="">선택</option>${toList(t).map(v=>`<option>${esc(v.n)}</option>`).join('')}</select></label>
 ${ta('act','학생이 직접 보여줄 행동 1문장','예: 학생은 처음 보는 반론 앞에서 원문 근거를 들어 자기 해석을 지키거나 고칠 수 있어야 함',2)}
-${tx('task','팀 대표 과제 1건','팀원이 고른 평가 항목 중 하나를 눌러 채울 수 있어요')}<div id="mates">${matesHTML(S)}</div></section>`}
+${tx('task','팀 대표 과제 1건','예: 비평문 쓰기(기말 보고서 30%)')}</section>`}
   if(S.id==='s6')return `${seeriBtn('팀 대표 과제 초안')}<section class="card">${refBox([['팀 공통동사',t5.verb],['학생이 직접 보여줄 행동',t5.act],['대표 과제',t5.task]])}
 ${tx('t1.name','과제명',t5.task||'')}
 ${ta('t1.guide','학생에게 나눠 줄 과제 안내','무엇을, 언제까지, 어떻게 내는지',4)}
