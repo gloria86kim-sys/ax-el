@@ -647,8 +647,9 @@ function bars(){const b=$('#allbars');if(b)b.innerHTML=barsHTML(auctionItems())}
 const cell=s=>String(s==null||s===''?'-':s).replace(/\|/g,'/').replace(/\s*\n+\s*/g,' ');
 const val=s=>(s&&String(s).trim())||'〔미입력〕';
 function memberRows(t){
-  const one=mates(t,'s2');
-  return one.map(o=>({o1:o,o2:o,o3:{},o7:mates(t,'s7').find(x=>x.pid===o.pid)||{}}));
+  const one=mates(t,'s2'),sev=mates(t,'s7');const pids=[...new Set([...one,...sev].map(o=>o.pid).filter(Boolean))];
+  const rows=pids.map(pid=>{const a=one.find(x=>x.pid===pid)||{},b=sev.find(x=>x.pid===pid)||{};return {o1:{...a,name:a.name||b.name||''},o2:a,o3:{},o7:b}});
+  [...one,...sev].filter(o=>!o.pid).forEach(o=>rows.push({o1:o,o2:o,o3:{},o7:{}}));return rows;
 }
 function caseMd(t,r,i,tag){
   const a=r.o1,b=r.o7;const L=[];
@@ -855,7 +856,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}td,th{b
 function zineArticle(t){const P=teamPack(t),d=P.d,g=P.gd;
   const blk=([k,no,en,q])=>`<section class="blk ${k==='g6'?'agree':''}"><p class="n">${no} / ${en}</p><h3>${q}</h3>${fmt(g[k])}${k==='g4'&&(P.t1.r3||'').trim()?`<table><tr><th>우수</th><td>${esc(P.t1.r3)}</td></tr><tr><th>보통</th><td>${esc(P.t1.r2||'')}</td></tr><tr><th>미흡</th><td>${esc(P.t1.r1||'')}</td></tr></table>`:''}</section>`;
   const cases=P.R.filter(r=>(r.o7.syl||'').trim());
-  return `<article class="art" id="ch${t}" style="--c:${d.color}"><header class="mast"><img src="${ABS()}heroes/${t}.webp" alt=""><div><p class="no">Chapter ${d.ch} | ${esc(d.code)}</p><h2>${esc(d.name)}</h2><p class="q">${esc(d.q)}</p></div></header>
+  return `<article class="art" id="ch${t}" style="--c:${d.color}"><header class="mast"><img src="${ABS()}heroes/${t}.webp" alt=""><div><p class="no">Chapter ${d.ch} | ${esc(d.code)}</p><h2>${esc(d.name)}</h2><p class="q">${esc(d.q)}</p>${(()=>{const ns=[...new Set([...(P.t1.authors||'').split(/[,，\s]+/),...P.R.map(r=>r.o1.name)].map(x=>(x||'').trim().replace(/(교수님|교수)$/,'').trim()).filter(Boolean))];return ns.length?`<p class="q" style="opacity:.8">집필 ${ns.map(n=>esc(n)+' 교수').join(', ')}</p>`:''})()}</div></header>
 <div class="noai"><small>NO AI 핵심 역량</small><blockquote>${esc(P.s4.noai||'작성 중')}</blockquote>${P.s4.noaiWhy?`<p>${esc(P.s4.noaiWhy)}</p>`:''}${P.s5.verb?`<span class="verb">${esc(P.s5.verb)} | ${esc(P.s5.act||'')}</span>`:''}</div>
 <div class="grid">${FW.slice(0,2).map(blk).join('')}${(P.t1.name||'').trim()?`<div class="task"><b>팀 핵심과제</b><p>${esc(P.t1.name)}</p><p><b>AI 사용 범위</b> ${esc(P.t1.cond||'')}</p>${[P.t1.c1,P.t1.c2,P.t1.c3].filter(Boolean).length?`<p><b>평가기준</b> ${[P.t1.c1,P.t1.c2,P.t1.c3].filter(Boolean).map(esc).join(' / ')}</p>`:''}</div>`:''}${FW.slice(2).map(blk).join('')}</div>
 ${cases.length?`<div class="cases"><h4>교수님들의 강의계획서는 이렇게 바뀌었습니다</h4><div class="cs">${cases.map(r=>`<div><b>${esc(r.o1.course||'')}</b><small>${esc(r.o1.item||'')} | ${esc(r.o7.mode||'')}</small><p>${esc(r.o7.syl||'')}</p></div>`).join('')}</div></div>`:''}</article>`}
