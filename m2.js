@@ -62,6 +62,7 @@ async function loadMine() {
   S.diag = local || blank();
 }
 function save(now) {
+  if (S.batch) return;
   ls.set('m2-mine', JSON.stringify(S.diag));
   clearTimeout(saveT); saveT = setTimeout(flush, now ? 10 : 900);
 }
@@ -173,6 +174,8 @@ async function autoDiag() {
   d.diagErr = ''; buildQuestions(); S.busy = '진단하고 있어요(1분 정도)'; render();
   try { await loadCriteria(); await diagnose();
     d.result.judgments.flatMap(j => j.fixes).forEach(f => { d.decisions[f.k] = { mode: 'apply' } });
+    S.busy = '수정 강의계획서를 꼼꼼히 다듬고 있어요(1~2분)'; render();
+    try { await polish() } catch (e) { d.polishErr = String(e.message || e) }
     confirmVersion(); S.step = 3 } catch (err) { d.diagErr = String(err.message || err) }
   S.busy = ''; save(true); render(); scrollTo(0, 0);
 }
@@ -204,6 +207,42 @@ ${ans}
   d.result = computeResult(list, d); d.result.critSet = critSetLabel(); d.result.critIds = S.crit.map(c => c.id + '@' + (c.updated_at || '')); d.result.at = new Date().toISOString();
   d.comments = []; d.decisions = {}; d.stage = 'diagnosed'; save(true);
   try { await makeComments() } catch (e) { d.commentErr = String(e.message || e); save() }
+}
+async function teamCtx(team) {
+  if (!S.online || !team) return '';
+  try { const { data } = await S.sb.from('ws').select('id,data').in('id', [team + '-s4', team + '-s5', team + '-s6']); const g = id => ((data || []).find(r => r.id === team + '-' + id) || {}).data || {};
+    const t1 = g('s6').t1 || {}; const v = g('s5').verb || g('s4').verb || '';
+    return [v && `학습목표 동사: ${v}`, g('s4').noai && `NO AI 핵심 역량: ${g('s4').noai}`, t1.goal && `팀 평가 목표: ${t1.goal}`, t1.name && `핵심과제: ${t1.name}`, t1.cond && `AI 사용 범위: ${t1.cond}`, t1.r3 && `루브릭 우수: ${t1.r3}`, t1.r2 && `루브릭 보통: ${t1.r2}`, t1.r1 && `루브릭 미흡: ${t1.r1}`].filter(Boolean).join('\n') } catch (e) { return '' }
+}
+async function polish() {
+  const d = S.diag; if (!d.result) return;
+  const ids = cellIds(d).filter(isEditable);
+  const ctx = await teamCtx(d.team);
+  const diag = d.result.judgments.filter(j => ['partial', 'unmet', 'check'].includes(j.verdict)).map(j => `- ${j.crit} ${D.VERDICT[j.verdict][0]}: ${j.reason}${j.missed ? ' / 확인 어려운 수행: ' + j.missed : ''}${j.fixes.length ? ' / 보완 제안: ' + j.fixes.map(f => `[${f.target}] ${f.text}`).join(' ') : ''}`).join('\n');
+  const p = `당신은 단국대학교 교수학습개발센터의 평가 설계 컨설턴트예요. 아래 강의계획서를 진단 결과에 따라 "교무시스템에 그대로 붙여 넣어 쓸 수 있는 수준"으로 수정, 보완해요.
+[과목] ${cellVal('F01', d) || ''} / ${cellVal('F02', d) || ''}학점 / 수업형태 ${cellVal('F07', d) || ''}
+[강의계획서 원문: <칸 ID> (항목명) 내용]
+${docForPrompt(d)}
+[진단 결과: 보완이 필요한 기준]
+${diag || '- 큰 문제 없음. 평가 기준과 AI 사용 안내를 구체화하는 수준으로 보완'}
+${ctx ? '[이 교수가 속한 영역 팀이 워크숍에서 합의한 내용: 반드시 반영]\n' + ctx : ''}
+[수정할 수 있는 칸] ${ids.join(', ')}
+[작성 원칙]
+- 원문의 의도, 수업주제, 차시 순서, 평가 구분과 비율은 바꾸지 않음. 원문 문장은 최대한 살리고 필요한 내용을 덧붙이거나 다듬음
+- F24 역량기반 학습목표: 학생이 직접 해내야 하는 행동을 관찰 가능한 동사로 3~5개 진술. AI 없이 스스로 해야 하는 핵심 역량을 하나 이상 명시
+- F25 학습효과: 학습목표와 짝을 이루는 성과를 구체적으로 씀
+- F22 교과목 개요: 원문을 유지하고, 이 과목에서 AI를 어떻게 다루는지 한두 문장을 덧붙임
+- T1 차시별 표: 모든 차시의 수업성과(goal)를 "~할 수 있다" 형태의 관찰 가능한 문장으로, 수업방법(method)을 구체적 활동으로, 연구과제(assign)에 과제가 있으면 AI 사용 허용 범위와 직접 수행 확인 방법을 함께 씀. 시험, 특강, 휴강 차시는 성격에 맞게 짧게 씀. 비어 있던 칸도 채움
+- T2 평가방법 비고(note): 평가 구분마다 평가 방식(개방평가 또는 보안평가), 평가 기준 2~4개, AI 사용 허용 범위, 학생이 직접 했는지 확인하는 방법(구술 확인, 수업 중 작성, 과정 기록, 시연 등), 제출물 요건(AI 사용 내역 등)을 씀. 출석은 학칙 기준 한 줄
+- F26 참고사항: 원문을 유지하고 "AI 활용 원칙"(허용, 금지 범위, 사용 내역 표기 방법, 위반 시 처리)과 장애학생 지원 등 기존 안내를 정리해 덧붙임
+- suppl: 주요 과제, 평가 1~2개에 대한 3수준 루브릭(우수, 보통, 미흡의 관찰 가능한 행동 기술)을 표 대신 문단으로 씀. 원본 양식에 없는 별도 안내로 붙음
+- 문체: 강의계획서 문체(~합니다, ~함 혼용 가능), 가운뎃점과 대시(—, –)를 쓰지 않음. 근거 없는 수치, 규정 조항, 날짜를 지어내지 않음
+- 바꿀 필요가 없는 칸은 넣지 않음. 넣는 칸은 고친 뒤의 "전체 문장"을 씀(덧붙인 부분만이 아니라 원문 포함 전체)
+[출력] JSON 하나만: {"cells":{"F24":"전체 문장","T1.r0.goal":"전체 문장","T2.r0.note":"전체 문장"},"suppl":["루브릭 안내 문단"]}`;
+  const j = await aiJSON(p);
+  const cells = {}; Object.entries(j.cells || {}).forEach(([k, v]) => { if (ids.includes(k) && typeof v === 'string' && v.trim()) cells[k] = v.replace(/[·—–]/g, ', ').trim() });
+  d.polish = { at: new Date().toISOString(), cells, suppl: (j.suppl || []).filter(x => typeof x === 'string' && x.trim()).map(x => x.replace(/[·—–]/g, ', ').trim()) };
+  save(true);
 }
 function validateJudgments(arr, d) {
   const ids = new Set(cellIds(d)), out = [];
@@ -261,6 +300,11 @@ function finalOf(d, decisions) {
     const before = final[f.target] ?? cellVal(f.target, d);
     const after = f.mode === 'replace' && dc.mode !== 'edit' ? text : dc.mode === 'edit' && dc.replace ? text : (before ? before.replace(/\s+$/, '') + '\n' + text : text);
     final[f.target] = after; applied.push({ k: f.k, crit: j.crit, el: j.el, target: f.target, before: cellVal(f.target, d), after, add: text, reason: j.reason, missed: j.missed, critRef: j.critRef }) }));
+  const P = d.polish && d.polish.cells || {};
+  Object.entries(P).forEach(([id, text]) => { if (!text || !isEditable(id)) return; const before = cellVal(id, d); if (norm(text) === norm(before)) return;
+    final[id] = text; if (!applied.some(a => a.target === id)) applied.push({ k: 'P#' + id, crit: '종합 보완', el: '', target: id, before, after: text, add: text, reason: '강의계획서로 바로 쓸 수 있도록 평가 기준, AI 사용 범위, 직접 수행 확인 방법을 구체화함', missed: '', critRef: {} });
+    else applied.filter(a => a.target === id).forEach(a => { a.after = text }) });
+  (d.polish && d.polish.suppl || []).forEach(t => { if (t && !suppl.some(x => norm(x) === norm(t))) suppl.push(t) });
   return { final, suppl, applied };
 }
 function confirmVersion() {
@@ -276,7 +320,7 @@ function anon(t, d = S.diag) {
 }
 function sharePayload(a, d = S.diag) {
   const c = d.comments.find(x => x.crit === a.crit);
-  return { team: d.team || '', element: D.ELEMENTS.find(e => e.id === a.el).name, item: a.target === 'SUPPL' ? '과제, 평가 보완 안내(별도)' : cellName(a.target).replace(/\d+차시/, '○차시'), formVer: D.FORM.ver,
+  return { team: d.team || '', element: (D.ELEMENTS.find(e => e.id === a.el) || { name: '종합 보완' }).name, item: a.target === 'SUPPL' ? '과제, 평가 보완 안내(별도)' : cellName(a.target).replace(/\d+차시/, '○차시'), formVer: D.FORM.ver,
     before: anon(a.before), comment: c ? anon(c.comment) : '', missed: anon(a.missed), after: anon(a.after), reason: anon(a.reason), condition: (a.critRef || {}).cond || '', crit: `${(a.critRef || {}).doc || ''} ${(a.critRef || {}).clause || ''} (${(a.critRef || {}).ver || ''})` };
 }
 async function share(kind, a, v) {
@@ -307,13 +351,25 @@ function pdfA(d, v) {
   const body = `<h1>진단, 보완표 <span class="badge">워크숍 진단</span></h1><p class="meta">과목명 ${esc(cellVal('F01', d) || '미확인')} | 진단일 ${new Date(r.at || Date.now()).toLocaleDateString('ko-KR')} | 확정 버전 v${v.v} (${new Date(v.at).toLocaleString('ko-KR')}) | 사용 기준: ${esc(v.critSet || r.critSet || '')} | 양식: ${esc(D.FORM.name)} ${esc(D.FORM.ver)}</p>
 <h2>요소별 상태와 워크숍 진단 점수</h2><table><thead><tr><th>진단 요소</th><th>상태</th><th class="c">점수</th><th class="c">판정 건수</th><th class="c">확인 필요</th><th>연결된 양식 항목</th></tr></thead><tbody>${v.scores.map(s => { const e = D.ELEMENTS.find(x => x.id === s.id); return `<tr><td>${esc(e.name)}</td><td>${esc(s.status)}</td><td class="c">${s.score == null ? '산정 보류' : s.score}</td><td class="c">${s.n}</td><td class="c">${s.checks}</td><td>${e.links.map(l => esc(l[1])).join(', ')}${e.noField ? '<br><small>전용 입력란 없음</small>' : ''}</td></tr>` }).join('')}</tbody></table>
 <p class="meta">점수 산식: 판정 가능한 기준마다 충족 2점, 부분 충족 1점, 미충족 0점. 요소 점수 = 획득점 / 최대점 × 100. 확인 필요, 해당 없음, 기준 미등록은 제외.</p>
+${(() => { const P = (v.applied || []).filter((a, i, arr) => a.target !== 'SUPPL' && a.before !== a.after && arr.findIndex(b => b.target === a.target) === i); return P.length ? `<h2>수정, 보완 내역 <span class="badge">강의계획서 반영</span></h2><table><thead><tr><th style="width:18%">양식 항목</th><th style="width:36%">원문</th><th style="width:46%">수정, 보완안 (파란 글씨: 바뀐 부분)</th></tr></thead><tbody>${P.map(a => `<tr><td>${esc(cellName(a.target))}</td><td class="pre">${esc(a.before || '(비어 있음)')}</td><td class="pre">${blueDiff(String(a.before || ''), String(a.after || ''))}</td></tr>`).join('')}${(v.suppl || []).map(t => `<tr><td>과제, 평가 보완 안내(별도)</td><td>-</td><td class="pre"><span class="chg">${esc(t)}</span></td></tr>`).join('')}</tbody></table>` : '' })()}
 <h2>항목별 진단과 확정 내용</h2><table><thead><tr><th style="width:11%">요소</th><th style="width:8%">판정</th><th style="width:16%">양식 항목(쪽)</th><th style="width:21%">원문 발췌</th><th style="width:22%">보완 이유와 기준</th><th style="width:22%">교수 최종 선택</th></tr></thead><tbody>${rows}</tbody></table>
 <p class="foot">AX-EL Co-Define 워크숍 산출물. 교무시스템에 반영된 공식 문서가 아니에요.</p>`;
   return printDoc('진단 보완표', body);
 }
+function blueDiff(o, n) {
+  if (n === o) return esc(n); if (!o.trim()) return '<span class="chg">' + esc(n) + '</span>';
+  const tk = x => x.match(/\s+|[^\s]+/g) || [], A = tk(o), B = tk(n);
+  if (A.length * B.length > 400000) return o && n.startsWith(o) ? esc(o) + '<span class="chg">' + esc(n.slice(o.length)) + '</span>' : '<span class="chg">' + esc(n) + '</span>';
+  const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = '', blue = '';
+  const flush = () => { if (blue) { out += blue.trim() ? '<span class="chg">' + esc(blue) + '</span>' : esc(blue); blue = '' } };
+  while (j < B.length) { if (i < A.length && A[i] === B[j]) { flush(); out += esc(B[j]); i++; j++ } else if (i < A.length && L[i + 1][j] >= L[i][j + 1]) i++; else { blue += B[j]; j++ } }
+  flush(); return out;
+}
 function pdfB(d, v) {
   const val = id => cellVal(id, d, v);
-  const H = id => { const o = String(cellVal(id, d) || ''), n = String(cellVal(id, d, v) || ''); if (n === o) return esc(n); if (o && n.startsWith(o)) return esc(o) + '<span class="chg">' + esc(n.slice(o.length)) + '</span>'; return '<span class="chg">' + esc(n) + '</span>' };
+  const H = id => blueDiff(String(cellVal(id, d) || ''), String(cellVal(id, d, v) || ''));
   const F = H;
   const full = d.extract && d.extract.full, title = full ? '단국대학교 강의계획서 수정안' : '강의계획서 보완본';
   const grid = (pairs) => { let h = ''; for (let i = 0; i < pairs.length; i += 2) { const a = pairs[i], b = pairs[i + 1]; h += `<tr><td class="lb" style="width:18%">${esc(FIELDS[a].name)}</td><td class="pre" style="width:32%">${F(a)}</td>${b ? `<td class="lb" style="width:18%">${esc(FIELDS[b].name)}</td><td class="pre" style="width:32%">${F(b)}</td>` : '<td colspan="2"></td>'}</tr>` } return h };
@@ -421,6 +477,57 @@ function step3() {
   return h;
 }
 
+/* ---------- 운영자: 명단 전원 재진단 ---------- */
+function blog(m) { S.batchLog = S.batchLog || []; S.batchLog.push(`[${new Date().toLocaleTimeString('ko-KR')}] ${m}`); const el = document.getElementById('batchlog'); if (el) el.textContent = S.batchLog.join('\n') }
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('스크립트를 불러오지 못했어요: ' + src)); document.head.appendChild(s) }) }
+async function batchOne(r) {
+  const base = S.all.find(x => x.name === r.name && x.team === r.team) || S.all.find(x => x.name === r.name);
+  let d;
+  if (base && base.data && base.data.extract && Object.keys(base.data.fields || {}).length) { d = JSON.parse(JSON.stringify(base.data)); blog(`${r.name}: 워크숍에서 읽은 강의계획서로 재진단`) }
+  else {
+    d = blank(); S.diag = d;
+    let rr = await driveFetch('name=' + encodeURIComponent(r.name)), j = await rr.json();
+    if (!(j.files || []).length) { rr = await driveFetch('refresh=1&name=' + encodeURIComponent(r.name)); j = await rr.json() }
+    const f = (j.files || [])[0]; if (!f) throw new Error('드라이브에서 이 이름의 강의계획서를 찾지 못했어요');
+    blog(`${r.name}: 드라이브에서 「${f.course}」 강의계획서를 읽는 중`);
+    const b = await (await driveFetch('id=' + encodeURIComponent(f.id))).blob(); const pr = await readPdf(new File([b], f.file, { type: 'application/pdf' }));
+    d.fileName = f.file; d.pages = pr.pages; d.lines = pr.lines; if (pr.lines.reduce((a, l) => a + l.t.length, 0) < 200) throw new Error('글자를 읽을 수 없는 스캔 PDF예요');
+    const raw = pr.lines.map(l => `[p${l.p}] ${l.t}`).join('\n'); applyExtract(await extract(raw, true), 'pdf', raw);
+  }
+  d.team = r.team || d.team; d.name = r.name; d.versions = d.versions || []; d.answers = d.answers || {}; S.diag = d;
+  buildQuestions(); blog(`${r.name}: 진단 중`); await diagnose();
+  d.result.judgments.flatMap(j => j.fixes).forEach(f => { d.decisions[f.k] = { mode: 'apply' } });
+  blog(`${r.name}: 수정 강의계획서 다듬는 중`); try { await polish() } catch (e) { blog(`${r.name}: 종합 보완 실패, 진단 보완만 반영 (${e.message || e})`) }
+  const v = confirmVersion(); window.__m2NoOpen = true; let A, B; try { A = pdfA(d, v); B = pdfB(d, v) } finally { window.__m2NoOpen = false }
+  const strip = h => String(h || '').replace(/<script[\s\S]*?<\/script>/g, '');
+  return { name: r.name, team: d.team, course: cellVal('F01', d) || d.fileName || '강의계획서', A: strip(A), B: strip(B), scores: v.scores, changed: Object.keys(v.final || {}).length, suppl: (v.suppl || []).length };
+}
+window.__m2opBatch = () => opBatch();
+async function opBatch() {
+  if (S.batchRun) return; S.batchRun = true; S.batchLog = []; render();
+  const list = (S.roster.length ? S.roster : S.all.map(x => ({ name: x.name, team: x.team }))).filter(r => r.name);
+  const keep = S.diag, out = [];
+  try {
+    if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    await loadCriteria(); S.batch = true;
+    for (const r of list) {
+      try { const x = await batchOne(r); out.push(x); blog(`${r.name}: 완료 (수정 칸 ${x.changed}개)`);
+        if (CFG.saveUrl) { const tf = x.team && D.TEAMS[x.team] ? `${x.team} ${D.TEAMS[x.team].split(' ').slice(1).join(' ')}` : '영역 미지정';
+          fetch(CFG.saveUrl, { method: 'POST', body: JSON.stringify({ code: wsCode(), items: [{ folder: [tf, '강의계획서 재진단'], name: `진단보완표_${x.course}_${x.name}`, html: x.A, pdf: true }, { folder: [tf, '강의계획서 재진단'], name: `수정강의계획서_${x.course}_${x.name}`, html: x.B, pdf: true }] }) }).then(q => q.json()).then(j => blog(`${r.name}: 드라이브 저장 ${j.ok ? '완료' : '실패 ' + (j.error || '')}`)).catch(e => blog(`${r.name}: 드라이브 저장 실패 ${e.message || e}`)) }
+      } catch (e) { out.push({ name: r.name, team: r.team, err: String(e.message || e) }); blog(`${r.name}: 실패 (${e.message || e})`) }
+      window.__batchOut = out;
+    }
+  } finally { S.batch = false; S.diag = keep }
+  const fn = x => String(x).replace(/[\\/:*?"<>|]/g, '_').trim();
+  const zip = new JSZip();
+  out.filter(x => !x.err).forEach(x => { const f = zip.folder(fn(`${x.team}_${x.name}_${x.course}`)); f.file('1_수정강의계획서.html', x.B); f.file('2_진단보완표.html', x.A) });
+  const sum = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>재진단 요약</title><style>body{font:14px/1.6 'Noto Sans KR',sans-serif;padding:24px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}</style></head><body><h1>강의계획서 재진단 요약</h1><p>${new Date().toLocaleString('ko-KR')} | 파일은 브라우저에서 열고 인쇄(PDF로 저장)하면 돼요.</p><table><tr><th>영역</th><th>이름</th><th>과목</th>${D.ELEMENTS.map(e => `<th>${esc(e.name)}</th>`).join('')}<th>수정 칸</th><th>비고</th></tr>${out.map(x => `<tr><td>${esc(x.team || '')}</td><td>${esc(x.name)}</td><td>${esc(x.course || '')}</td>${D.ELEMENTS.map(e => { const s = (x.scores || []).find(q => q.id === e.id); return `<td>${s ? (s.score == null ? '보류' : s.score) : '-'}</td>` }).join('')}<td>${x.changed ?? '-'}</td><td>${esc(x.err || '')}</td></tr>`).join('')}</table></body></html>`;
+  zip.file('00_재진단_요약.html', sum);
+  const blob = await zip.generateAsync({ type: 'blob' }); window.__batchZip = blob;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `AX-EL_강의계획서_재진단_${new Date().toISOString().slice(0, 10)}.zip`; document.body.appendChild(a); a.click(); a.remove();
+  blog(`끝: 성공 ${out.filter(x => !x.err).length}명, 실패 ${out.filter(x => x.err).length}명. ZIP을 내려받았어요`); S.batchRun = false;
+}
+
 /* ---------- 운영자 ---------- */
 async function opLoad() {
   const [a, b, c, g, p] = await Promise.all([S.sb.from('m2_diag').select('uid,team,name,status,data,updated_at'), S.sb.from('m2_roster').select('*'), S.sb.from('m2_shares').select('*').order('at'), S.sb.from('m2_guide').select('*'), S.sb.from('m2_public').select('*').eq('id', 'brief').maybeSingle()]);
@@ -440,6 +547,8 @@ function opStatus() {
   const rosterN = S.roster.length, ag = aggregate(S.all, rosterN);
   const rows = (S.roster.length ? S.roster.map(r => ({ r, x: S.all.find(x => x.name === r.name && x.team === r.team) })) : []).concat(S.all.filter(x => !S.roster.some(r => r.name === x.name && r.team === x.team)).map(x => ({ r: null, x })));
   let h = `<section class="card"><h2>참가자 명단 <small class="note">${rosterN}명</small></h2><p class="sub">한 줄에 한 명씩 "이름, 영역(A~E)"으로 적어 주세요. 완료 수의 분모가 돼요.</p><textarea id="roster" rows="5" placeholder="김단국, A">${esc(S.roster.map(r => r.name + ', ' + r.team).join('\n'))}</textarea><div class="act"><button class="ghost" data-a="rostersave">명단 저장</button></div></section>
+  <section class="card"><h2>명단 전원 재진단 <small class="note">${S.batchRun ? '진행 중' : '명단 ' + (S.roster.length || S.all.length) + '명'}</small></h2><p class="sub">현황표에 있는 교수마다 강의계획서를 다시 진단하고, 수정 강의계획서와 진단, 보완표를 만들어 ZIP으로 내려받아요. 드라이브에도 영역별로 저장해요. 한 명에 2~3분 걸려요.</p>
+  <div class="act"><button class="btn" data-a="opbatch" ${S.batchRun ? 'disabled' : ''}>재진단 시작</button></div><div id="batchlog" class="note pre">${esc((S.batchLog || []).join('\n'))}</div></section>
   <section class="card"><h2>현황 <small class="note">제출 완료 ${ag.done} / ${ag.total}명, 시작 ${ag.started}명</small></h2>
   <div class="scroll"><table class="ot"><thead><tr><th>이름</th><th>영역</th><th>상태</th>${D.ELEMENTS.map(e => `<th>${esc(e.name)}</th>`).join('')}<th>확인 필요</th><th></th></tr></thead><tbody>${rows.map(({ r, x }) => { const sc = x ? scoresOf(x) : []; const st = x ? statusOf(x.data) : '미시작';
     return `<tr><td>${esc(r ? r.name : x.name || '(이름 없음)')}${!r ? ' <small class="note">명단 외</small>' : ''}</td><td>${esc(r ? r.team : x.team)}</td><td><span class="bd ${st === '제출 완료' ? 'ok' : st === '미시작' ? 'mu' : 'warn'}">${st}</span></td>${D.ELEMENTS.map(e => { const s = sc.find(q => q.id === e.id); return `<td class="c">${s ? (s.score == null ? '보류' : s.score) : '-'}</td>` }).join('')}<td class="c">${sc.reduce((a, s) => a + (s.checks || 0), 0)}</td><td>${x && x.data.result ? `<button class="ghost s" data-a="opsel" data-u="${x.uid}">상세</button>` : ''}</td></tr>` }).join('')}</tbody></table></div>
@@ -539,7 +648,7 @@ document.addEventListener('click', async e => {
   else if (a === 'dec') { const k = b.dataset.k, m = b.dataset.m; d.decisions[k] = { ...(d.decisions[k] || {}), mode: m }; save(); render() }
   else if (a === 'm2save') { const v = d.versions[d.versions.length - 1]; if (!v) return; window.__m2NoOpen = true; let A, B; try { A = pdfA(d, v); B = pdfB(d, v) } finally { window.__m2NoOpen = false }
     const strip = h => String(h || '').replace(/<script[\s\S]*?<\/script>/g, ''); let st = {}; try { st = JSON.parse(localStorage.getItem('eq-st') || '{}') } catch (e) {}
-    const t = st.team || ''; const tf = t && D.TEAMS[t] ? `${t} ${D.TEAMS[t].split(' ').slice(1).join(' ')}` : '영역 미지정'; const who = (st.me || '').trim(); const course = (d.fields.F01 || {}).value || d.fileName || '강의계획서';
+    const t = st.team || ''; const tf = t && D.TEAMS[t] ? `${t} ${D.TEAMS[t].split(' ').slice(1).join(' ')}` : '영역 미지정'; const who = (st.me || '').trim(); const course = (d.fields.F01 || {}).v || d.fileName || '강의계획서';
     const items = [{ folder: [tf, '강의계획서 진단'], name: `진단보완표_${course}_${who}`, html: strip(A), pdf: true }, { folder: [tf, '강의계획서 진단'], name: `수정강의계획서_${course}_${who}`, html: strip(B), pdf: true }];
     toast('드라이브에 저장하고 있어요'); try { const r = await fetch(CFG.saveUrl, { method: 'POST', body: JSON.stringify({ code: wsCode(), items }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); toast(`드라이브에 ${j.files.length * 2}개 파일을 저장했어요`) } catch (err) { toast('드라이브 저장 실패: ' + (err.message || err)) } }
   else if (a === 'dlist') { await driveList() }
@@ -551,6 +660,7 @@ document.addEventListener('click', async e => {
   else if (a === 'opclaim') { const { data, error } = await S.sb.rpc('m2_claim_op', { code: ($('#opcode') || {}).value || '' }); if (error || !data) return toast('운영자 코드가 맞지 않아요'); S.isOp = true; render() }
   else if (a === 'optab') { S.opTab = b.dataset.t; render() }
   else if (a === 'opref') { render() }
+  else if (a === 'opbatch') { if (confirm('명단 전원의 강의계획서를 다시 진단할까요? 한 명에 2~3분 걸려요.')) opBatch() }
   else if (a === 'opsel') { S.opSel = b.dataset.u; render() }
   else if (a === 'rostersave') { const rows = ($('#roster').value || '').split('\n').map(l => l.split(/[,\t]/).map(x => x.trim())).filter(x => x[0] && /^[A-E]$/i.test(x[1] || '')).map(x => ({ name: x[0], team: x[1].toUpperCase() }));
     await S.sb.from('m2_roster').delete().neq('name', '\u0000'); if (rows.length) { const { error } = await S.sb.from('m2_roster').insert(rows); if (error) return toast('명단 저장 실패: ' + error.message) } toast(`명단 ${rows.length}명을 저장했어요`); render() }
