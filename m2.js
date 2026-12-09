@@ -488,7 +488,7 @@ async function batchOne(r) {
     d = blank(); S.diag = d;
     let rr = await driveFetch('name=' + encodeURIComponent(r.name)), j = await rr.json();
     if (!(j.files || []).length) { rr = await driveFetch('refresh=1&name=' + encodeURIComponent(r.name)); j = await rr.json() }
-    const f = (j.files || [])[0]; if (!f) throw new Error('드라이브에서 이 이름의 강의계획서를 찾지 못했어요');
+    const fs = j.files || [], cn = norm(r.course || ''); const f = (cn && fs.find(x => norm(x.course).includes(cn) || cn.includes(norm(x.course)))) || fs[0]; if (!f) throw new Error('드라이브에서 이 이름의 강의계획서를 찾지 못했어요');
     blog(`${r.name}: 드라이브에서 「${f.course}」 강의계획서를 읽는 중`);
     const b = await (await driveFetch('id=' + encodeURIComponent(f.id))).blob(); const pr = await readPdf(new File([b], f.file, { type: 'application/pdf' }));
     d.fileName = f.file; d.pages = pr.pages; d.lines = pr.lines; if (pr.lines.reduce((a, l) => a + l.t.length, 0) < 200) throw new Error('글자를 읽을 수 없는 스캔 PDF예요');
