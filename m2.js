@@ -226,6 +226,8 @@ ${docForPrompt(d)}
 [진단 결과: 보완이 필요한 기준]
 ${diag || '- 큰 문제 없음. 평가 기준과 AI 사용 안내를 구체화하는 수준으로 보완'}
 ${ctx ? '[이 교수가 속한 영역 팀이 워크숍에서 합의한 내용: 반드시 반영]\n' + ctx : ''}
+[평가방법 행 대응표: 칸 ID = 그 행의 평가 구분(비율)]
+${(d.tables.T2 || []).map((r, i) => `T2.r${i}.note = ${r.cat} (${r.ratio})`).join('\n')}
 [수정할 수 있는 칸] ${ids.join(', ')}
 [작성 원칙]
 - 원문의 의도, 수업주제, 차시 순서, 평가 구분과 비율은 바꾸지 않음. 원문 문장은 최대한 살리고 필요한 내용을 덧붙이거나 다듬음
@@ -233,14 +235,15 @@ ${ctx ? '[이 교수가 속한 영역 팀이 워크숍에서 합의한 내용: �
 - F25 학습효과: 학습목표와 짝을 이루는 성과를 구체적으로 씀
 - F22 교과목 개요: 원문을 유지하고, 이 과목에서 AI를 어떻게 다루는지 한두 문장을 덧붙임
 - T1 차시별 표: 모든 차시의 수업성과(goal)를 "~할 수 있다" 형태의 관찰 가능한 문장으로, 수업방법(method)을 구체적 활동으로, 연구과제(assign)에 과제가 있으면 AI 사용 허용 범위와 직접 수행 확인 방법을 함께 씀. 시험, 특강, 휴강 차시는 성격에 맞게 짧게 씀. 비어 있던 칸도 채움
-- T2 평가방법 비고(note): 평가 구분마다 평가 방식(개방평가 또는 보안평가), 평가 기준 2~4개, AI 사용 허용 범위, 학생이 직접 했는지 확인하는 방법(구술 확인, 수업 중 작성, 과정 기록, 시연 등), 제출물 요건(AI 사용 내역 등)을 씀. 출석은 학칙 기준 한 줄
+- T2 평가방법 비고(note): 위 대응표의 그 행 구분에 맞는 내용만 씀(다른 구분의 설명을 섞지 않음). 비율이 0%인 행은 넣지 않음. 평가 구분마다 평가 방식(개방평가 또는 보안평가), 평가 기준 2~4개, AI 사용 허용 범위, 학생이 직접 했는지 확인하는 방법(구술 확인, 수업 중 작성, 과정 기록, 시연 등), 제출물 요건(AI 사용 내역 등)을 씀. 출석은 학칙 기준 한 줄
 - F26 참고사항: 원문을 유지하고 "AI 활용 원칙"(허용, 금지 범위, 사용 내역 표기 방법, 위반 시 처리)과 장애학생 지원 등 기존 안내를 정리해 덧붙임
 - suppl: 주요 과제, 평가 1~2개에 대한 3수준 루브릭(우수, 보통, 미흡의 관찰 가능한 행동 기술)을 표 대신 문단으로 씀. 원본 양식에 없는 별도 안내로 붙음
 - 문체: 강의계획서 문체(~합니다, ~함 혼용 가능), 가운뎃점과 대시(—, –)를 쓰지 않음. 근거 없는 수치, 규정 조항, 날짜를 지어내지 않음
+- 항목이 여러 개인 칸(학습목표, 학습효과, AI 활용 원칙, 평가 기준 등)은 항목마다 줄바꿈(\\n)으로 나누고 앞에 "- "를 붙임
 - 바꿀 필요가 없는 칸은 넣지 않음. 넣는 칸은 고친 뒤의 "전체 문장"을 씀(덧붙인 부분만이 아니라 원문 포함 전체)
 [출력] JSON 하나만: {"cells":{"F24":"전체 문장","T1.r0.goal":"전체 문장","T2.r0.note":"전체 문장"},"suppl":["루브릭 안내 문단"]}`;
   const j = await aiJSON(p);
-  const cells = {}; Object.entries(j.cells || {}).forEach(([k, v]) => { if (ids.includes(k) && typeof v === 'string' && v.trim()) cells[k] = v.replace(/[·—–]/g, ', ').trim() });
+  const cells = {}; Object.entries(j.cells || {}).forEach(([k, v]) => { const m2 = k.match(/^T2\.r(\d+)\.note$/); if (m2 && !(parseFloat(((d.tables.T2 || [])[+m2[1]] || {}).ratio) > 0)) return; if (ids.includes(k) && typeof v === 'string' && v.trim()) cells[k] = v.replace(/[·—–]/g, ', ').trim() });
   d.polish = { at: new Date().toISOString(), cells, suppl: (j.suppl || []).filter(x => typeof x === 'string' && x.trim()).map(x => x.replace(/[·—–]/g, ', ').trim()) };
   save(true);
 }
@@ -362,10 +365,12 @@ function blueDiff(o, n) {
   if (A.length * B.length > 400000) return o && n.startsWith(o) ? esc(o) + '<span class="chg">' + esc(n.slice(o.length)) + '</span>' : '<span class="chg">' + esc(n) + '</span>';
   const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
   for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  let i = 0, j = 0, out = '', blue = '';
-  const flush = () => { if (blue) { out += blue.trim() ? '<span class="chg">' + esc(blue) + '</span>' : esc(blue); blue = '' } };
-  while (j < B.length) { if (i < A.length && A[i] === B[j]) { flush(); out += esc(B[j]); i++; j++ } else if (i < A.length && L[i + 1][j] >= L[i][j + 1]) i++; else { blue += B[j]; j++ } }
-  flush(); return out;
+  let i = 0, j = 0; const ops = [];
+  while (j < B.length) { if (i < A.length && A[i] === B[j]) { ops.push([0, B[j]]); i++; j++ } else if (i < A.length && L[i + 1][j] >= L[i][j + 1]) i++; else { ops.push([1, B[j]]); j++ } }
+  const segs = []; ops.forEach(([b, t]) => { const l = segs[segs.length - 1]; if (l && l[0] === b) l[1].push(t); else segs.push([b, [t]]) });
+  segs.forEach((g, k) => { if (!g[0] && k > 0 && k < segs.length - 1 && segs[k - 1][0] && segs[k + 1][0] && g[1].filter(t => t.trim()).length < 4) g[0] = 1 });
+  let out = '', blue = ''; const flush = () => { if (blue) { const m = blue.match(/^(\s*)([\s\S]*?)(\s*)$/); out += esc(m[1]) + (m[2] ? '<span class="chg">' + esc(m[2]) + '</span>' : '') + esc(m[3]); blue = '' } };
+  segs.forEach(([b, ts]) => { if (b) blue += ts.join(''); else { flush(); out += esc(ts.join('')) } }); flush(); return out;
 }
 function pdfB(d, v) {
   const val = id => cellVal(id, d, v);
@@ -376,7 +381,7 @@ function pdfB(d, v) {
   const tbl = (t, rows, w) => `<table><thead><tr>${COLS[t].cols.map(([c, n], i) => `<th class="c"${w ? ` style="width:${w[i]}%"` : ''}>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr>${COLS[t].cols.map(([c]) => `<td class="pre${['times', 'no', 'ratio', 'pct', 'type'].includes(c) ? ' c' : ''}">${H(`${t}.r${i}.${c}`)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const sec = id => D.FORM.sections.find(s => s.id === id).title;
   let body = `<h1>${title} <span class="badge">워크숍 수정안</span></h1><p class="meta">원본: ${esc(d.header || '강의계획서')} | 확정 버전 v${v.v} (${new Date(v.at).toLocaleDateString('ko-KR')}) | 교무시스템에 반영된 공식 강의계획서가 아니에요</p><p class="meta"><span class="chg">파란 글씨</span>는 워크숍에서 수정하거나 추가한 부분이에요</p>`;
-  if (!full) body += `<p class="meta"><b>포함 범위</b>: ${esc((d.extract && d.extract.scope || []).join(', ') || '확인된 항목')}. ${d.source === 'paste' ? '붙여넣기로 작업한 내용이에요.' : '일부 항목만 추출된 문서예요.'} 아래에 없는 항목은 원본 강의계획서를 따릅니다.</p>`;
+  if (!full && !d.polish) body += `<p class="meta"><b>포함 범위</b>: ${esc((d.extract && d.extract.scope || []).join(', ') || '확인된 항목')}. ${d.source === 'paste' ? '붙여넣기로 작업한 내용이에요.' : '일부 항목만 추출된 문서예요.'} 아래에 없는 항목은 원본 강의계획서를 따릅니다.</p>`;
   const has = id => (d.fields[id] || {}).status === 'found' || (v.final && id in v.final);
   if (full || ['F01', 'F02', 'F03'].some(has)) body += `<h2>${esc(sec('S1'))}</h2><table><tbody>${grid(['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13'])}</tbody></table>`;
   if (full || has('F14')) body += `<h2>${esc(sec('S2'))}</h2><table><tbody>${grid(['F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21'])}</tbody></table>`;
