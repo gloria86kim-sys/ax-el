@@ -502,10 +502,10 @@ async function batchOne(r) {
   const strip = h => String(h || '').replace(/<script[\s\S]*?<\/script>/g, '');
   return { name: r.name, team: d.team, course: cellVal('F01', d) || d.fileName || '강의계획서', A: strip(A), B: strip(B), scores: v.scores, changed: Object.keys(v.final || {}).length, suppl: (v.suppl || []).length };
 }
-window.__m2opBatch = () => opBatch();
-async function opBatch() {
+window.__m2opBatch = (list) => opBatch(list);
+async function opBatch(listIn) {
   if (S.batchRun) return; S.batchRun = true; S.batchLog = []; render();
-  const list = (S.roster.length ? S.roster : S.all.map(x => ({ name: x.name, team: x.team }))).filter(r => r.name);
+  const list = (listIn || (S.roster.length ? S.roster : S.all.map(x => ({ name: x.name, team: x.team })))).filter(r => r.name);
   const keep = S.diag, out = [];
   try {
     if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
